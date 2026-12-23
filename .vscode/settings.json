@@ -1,0 +1,8 @@
+{
+  "[solidity]": {
+    "editor.defaultFormatter": "NomicFoundation.hardhat-solidity",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 4
+  },
+  "solidity.formatter": "prettier"
+}
