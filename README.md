@@ -6,35 +6,47 @@ Bài tập lớn: phát hành trái phiếu doanh nghiệp dưới dạng token.
 
 ## 1. Tiến độ
 
-**Trạng thái (27/12/2026):** đã có kế hoạch, chưa viết code của dự án. Code hiện có (`PiggyBank.sol`, `scripts/`) là bài luyện tập, giữ lại để tham khảo.
+**Trạng thái (27/12/2026):** code của Ngày 1 đến Ngày 10 đã viết xong cho mạng local, **đã viết, chờ kiểm tra**: chưa có kết quả chạy test, typecheck hay demo, nên chưa mục nào được đánh dấu. Riêng `npm run debug:case` đã chạy một lần trên local. Phần Sepolia và Tenderly **chưa chạy**.
 
-**Việc tiếp theo:** Ngày 1.
+`PiggyBank.sol`, `scripts/check.js` và `scripts/deploy.js` là bài luyện tập, giữ lại để tham khảo.
+
+**Việc tiếp theo:** chạy [các lệnh kiểm tra](#7-cài-đặt-và-chạy), rồi đánh dấu những mục đạt. Sau đó deploy Sepolia và phân tích giao dịch lỗi trên Tenderly.
 
 ### Tuần 1: smart contract
 
-- [ ] **Ngày 1: nền dự án.** Cài thư viện, sửa `hardhat.config.js` theo [mục 7](#7-cài-đặt), viết `MockUSD` (ERC-20, 6 số thập phân) và test.
+- [ ] **Ngày 1: nền dự án.** Cài thư viện, sửa `hardhat.config.js` theo [mục 7](#7-cài-đặt-và-chạy), viết `MockUSD` (ERC-20, 6 số thập phân) và test.
   - *Xong khi:* `npx hardhat build` và `npx hardhat test` chạy qua.
+  - *Hiện trạng:* Đã viết, chờ kiểm tra.
 - [ ] **Ngày 2: ERC-3643.** Viết hàm deploy bộ T-REX và hàm cấp KYC, dùng chung cho test và script.
   - *Xong khi:* test T1, T2, T3 qua.
+  - *Hiện trạng:* Đã viết, chờ kiểm tra.
 - [ ] **Ngày 3: `BalanceHistoryModule`.** Lưu lịch sử số dư theo block.
   - *Xong khi:* test T4, T5 qua.
+  - *Hiện trạng:* Đã viết, chờ kiểm tra.
 - [ ] **Ngày 4: `BondSale` và `CouponDistributor` V1.** Mua trái phiếu, công bố kỳ lãi, nhận lãi.
   - *Xong khi:* test T6 đến T9 qua.
+  - *Hiện trạng:* Đã viết, chờ kiểm tra.
 - [ ] **Ngày 5: proxy và testnet.** Viết `CouponDistributorV2`, test nâng cấp, deploy và verify trên Sepolia.
   - *Xong khi:* test T10, T11 qua, địa chỉ contract đã lưu trong `deployments/sepolia.json`.
+  - *Hiện trạng:* Phần local (V2, test T10, T11, script deploy, nâng cấp, verify) đã viết, chờ kiểm tra. Deploy và verify trên Sepolia **chưa chạy**, chưa có `deployments/sepolia.json`.
 
 ### Tuần 2: tích hợp NodeJS
 
 - [ ] **Ngày 6: khung backend.** TypeScript, Express, SQLite, kết nối EtherJs, đọc thông tin token và số dư.
   - *Xong khi:* `GET /bond` trả đúng dữ liệu on-chain.
+  - *Hiện trạng:* Đã viết, chờ kiểm tra.
 - [ ] **Ngày 7: ghi dữ liệu on-chain.** API duyệt/thu hồi KYC, công bố lãi; theo dõi trạng thái giao dịch.
   - *Xong khi:* duyệt KYC qua API, sau đó `isVerified` trả về `true`.
+  - *Hiện trạng:* Đã viết, chờ kiểm tra.
 - [ ] **Ngày 8: indexer.** Đọc event, lưu database, dựng danh sách trái chủ.
   - *Xong khi:* tắt indexer, tạo giao dịch, bật lại thì số dư trong database vẫn khớp on-chain.
+  - *Hiện trạng:* Đã viết, chờ kiểm tra.
 - [ ] **Ngày 9: debug.** Giải mã lỗi revert, phân tích một giao dịch thất bại trên Tenderly.
   - *Xong khi:* có `docs/debug-case.md` ghi nguyên nhân, trace và cách sửa.
+  - *Hiện trạng:* Phần local đã có: giải mã revert và [`docs/debug-case.md`](docs/debug-case.md) với trace thật từ Hardhat. Phân tích trên Tenderly **chưa chạy**.
 - [ ] **Ngày 10: demo.** Viết script chạy hết [kịch bản demo](#9-kịch-bản-demo), hoàn thiện tài liệu.
   - *Xong khi:* người khác clone repo và chạy được demo chỉ nhờ README.
+  - *Hiện trạng:* Đã viết, chờ kiểm tra.
 
 **Nếu thiếu thời gian**, cắt theo thứ tự: giao diện web (vốn đã ngoài phạm vi), `BondSale` (thay bằng agent mint trực tiếp), API công bố lãi (thay bằng script). Không cắt test, proxy và indexer.
 
@@ -143,6 +155,7 @@ Backend **không bao giờ** giữ khóa của nhà đầu tư. API chỉ trả 
 ### `CouponDistributor` V1
 
 - `declareCoupon(recordBlock, amountPerBond)`: `recordBlock` phải nằm trong quá khứ; nạp đủ `totalSupplyAt * amountPerBond` ngay lúc công bố.
+- Mỗi `recordBlock` chỉ dùng cho **một** kỳ lãi (`RecordBlockAlreadyUsed`), nên gọi lại `POST /coupons` không nạp và trả lãi hai lần.
 - `claim(couponId)`: trả `balanceOfAt * amountPerBond`, mỗi ví một lần cho mỗi kỳ. Người nhận phải còn KYC hợp lệ; nếu KYC bị thu hồi, tiền nằm lại trong contract đến khi KYC được cấp lại.
 - Event: `CouponDeclared`, `CouponClaimed`. Dùng custom error.
 - Cập nhật trạng thái trước khi chuyển tiền để chống reentrancy.
@@ -165,7 +178,8 @@ Thêm `reassignClaim(couponId, lostWallet, newWallet)`. Khi một ví bị mất
 | `GET /transactions/:hash` | Trạng thái, lý do lỗi đã giải mã |
 
 - **Giao dịch:** gửi tuần tự theo từng ví để không trùng nonce, lưu `PENDING`, `MINED` hoặc `FAILED`. Gọi `staticCall` trước để bắt lỗi khi chưa tốn gas.
-- **Bảo vệ API:** các API `POST` cần API key. Backend chỉ chạy local.
+- **Bảo vệ API:** các API `POST` cần header `x-api-key`. Backend chỉ bind `127.0.0.1`.
+- **Đầu vào:** số tiền là chuỗi số nguyên theo đơn vị nhỏ nhất (5 mUSD là `"5000000"`); trường lạ bị từ chối.
 
 ### Indexer
 
@@ -191,26 +205,85 @@ Thêm `reassignClaim(couponId, lostWallet, newWallet)`. Khi một ví bị mất
 | T10 | Nâng cấp V1 lên V2 | Kỳ lãi và trạng thái đã nhận giữ nguyên |
 | T11 | Người không phải owner nâng cấp | Revert |
 
-## 7. Cài đặt
+## 7. Cài đặt và chạy
 
-Phiên bản thư viện được ghim trong `package.json`, cài bằng `npm install`. Cấu hình hai compiler và `npmFilesToBuild` nằm trong `hardhat.config.js`.
+Cần Node từ 22.13.
 
-Khi lên testnet cần thêm RPC URL, khóa ví thử nghiệm và Etherscan API key. Dùng ví riêng không chứa tiền thật, lưu khóa trong `.env` (đã có trong `.gitignore`) hoặc Hardhat keystore.
+```bash
+npm install
+npm --prefix backend install
+```
 
-### Cấu trúc thư mục dự kiến
+Phiên bản thư viện được ghim trong `package.json`. Cấu hình hai compiler và `npmFilesToBuild` nằm trong `hardhat.config.js`.
+
+### Kiểm tra và demo
+
+```bash
+npx hardhat build
+npx hardhat test
+npm --prefix backend run typecheck
+npm --prefix backend test
+npm run demo          # 8 bước ở mục 9, trên chain local dùng một lần
+npm run debug:case    # tạo lại giao dịch lỗi và file trace
+```
+
+`npm run demo` tự dựng chain và backend, rồi dừng đúng những gì nó đã tạo.
+
+### Chạy backend với node local
+
+```bash
+npx hardhat node                                                  # terminal 1
+npx hardhat run scripts/deploy-bond.js --network localhost        # terminal 2
+npm --prefix backend start                                        # terminal 2
+```
+
+API ở `http://127.0.0.1:3000`, API key mặc định `local-dev-key`. Khi khởi động lại node, xóa `backend/data/` vì database gắn với deployment cũ.
+
+Nâng cấp `CouponDistributor`: `npx hardhat run scripts/upgrade-coupon.js --network localhost`.
+
+### Cấu hình backend
+
+| Biến | Mặc định local |
+|---|---|
+| `RPC_URL` | `http://127.0.0.1:8545` |
+| `DEPLOYMENT_FILE` | `../deployments/localhost.json` |
+| `ARTIFACTS_DIR` | `../artifacts` |
+| `DATABASE_PATH` | `data/bond.sqlite` |
+| `PORT` | `3000` |
+| `API_KEY` | `local-dev-key` |
+| `OWNER_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `CLAIM_SIGNER_PRIVATE_KEY` | tài khoản thử nghiệm 0, 1, 2 của Hardhat |
+| `INDEXER_CONFIRMATIONS` | `0` (ngoài local: `5`) |
+| `INDEXER_BLOCK_RANGE`, `INDEXER_POLL_MS` | `500`, `500` |
+
+Ngoài chain id 31337, `API_KEY` và ba khóa riêng là bắt buộc.
+
+### Sepolia (chưa chạy)
+
+Các lệnh dưới đây đã chuẩn bị nhưng **chưa từng chạy**. Đặt các biến trong [`.env.example`](.env.example) vào shell (Hardhat không tự đọc file `.env`), dùng ví riêng không chứa tiền thật.
+
+```bash
+npx hardhat run scripts/deploy-bond.js --network sepolia
+npx hardhat run scripts/verify-bond.js --network sepolia
+npx hardhat run scripts/upgrade-coupon.js --network sepolia
+```
+
+Tenderly cũng chưa thử: sau khi verify, mở một giao dịch lỗi bằng giao diện web của Tenderly.
+
+### Cấu trúc thư mục
 
 ```text
 contracts/      Contract tự viết
 test/           Test Hardhat
-scripts/        Deploy, nâng cấp, demo
-deployments/    Địa chỉ contract theo mạng
-backend/src/    API, dịch vụ blockchain, indexer
+scripts/        Deploy, nâng cấp, verify, demo, debug; hàm dùng chung ở scripts/lib/
+deployments/    Địa chỉ contract theo mạng (localhost.json không commit)
+backend/src/    http, application, chain, indexer, persistence
+backend/test/   Test backend
 docs/           Ghi chú debug
 ```
 
 ## 8. Điều đã kiểm chứng và rủi ro
 
-Ngày 27/12/2026 đã chạy một bản thử ngoài repo, trên mạng local của Hardhat 3.25.0, với đúng các phiên bản ở mục 7. Luồng deploy T-REX, KYC, mint, chặn chuyển, chốt số dư, trả lãi, nâng cấp UUPS và thu hồi KYC **chạy được**. Chưa thử: `BondSale`, `reassignClaim`, backend, Sepolia và Tenderly.
+Ngày 27/12/2026 đã chạy một bản thử ngoài repo, trên mạng local của Hardhat 3.25.0, với đúng các phiên bản ở mục 7. Luồng deploy T-REX, KYC, mint, chặn chuyển, chốt số dư, trả lãi, nâng cấp UUPS và thu hồi KYC **chạy được**. `BondSale`, `reassignClaim` và backend đã viết sau đó, chờ kiểm tra. Chưa thử: Sepolia và Tenderly.
 
 Lưu ý rút ra:
 
