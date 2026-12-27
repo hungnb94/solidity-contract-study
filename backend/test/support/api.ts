@@ -74,3 +74,13 @@ export async function approveKyc(api: TestApi, investor: Wallet) {
   const { to, data } = approved.body.call;
   await (await investor.sendTransaction({ to, data })).wait();
 }
+
+export async function waitForHolders(api: TestApi, block: number) {
+  const deadline = Date.now() + 20_000;
+  for (;;) {
+    const { body } = await api.request("GET", "/holders");
+    if (body.indexedBlock >= block) return body;
+    assert.ok(Date.now() < deadline, `The indexer did not reach block ${block}`);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}

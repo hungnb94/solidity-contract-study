@@ -5,19 +5,24 @@ import type { AddressInfo } from "node:net";
 import { JsonRpcProvider, Wallet } from "ethers";
 
 import { BondService } from "./application/bond-service.js";
+import { HolderService } from "./application/holder-service.js";
 import { InvestorService } from "./application/investor-service.js";
 import { TransactionService } from "./application/transaction-service.js";
 import { loadAbis } from "./chain/artifacts.js";
 import { createContracts } from "./chain/contracts.js";
 import { type Deployment, readDeployment } from "./chain/deployment.js";
 import { RevertDecoder } from "./chain/revert-decoder.js";
+import { RpcLogSource } from "./chain/rpc-log-source.js";
 import type { Signers } from "./chain/signers.js";
 import { TxSender } from "./chain/tx-sender.js";
 import { type Config, ConfigError, loadConfig, readRpcUrl } from "./config.js";
 import { createApp } from "./http/app.js";
+import { IndexerLoop } from "./indexer/indexer-loop.js";
+import { Indexer } from "./indexer/indexer.js";
 import { createLogger, type Logger } from "./logger.js";
 import { bindDeployment, openDatabase } from "./persistence/database.js";
 import { InvestorRepository } from "./persistence/investor-repository.js";
+import { SqliteEventStore } from "./persistence/sqlite-event-store.js";
 import { TransactionRepository } from "./persistence/transaction-repository.js";
 
 const LOCAL_POLLING_MS = 200;
@@ -76,8 +81,19 @@ export async function createRuntime(
     const transactions = new TransactionRepository(database);
     const txSender = new TxSender({ provider, transactions, decoder });
 
+    const store = new SqliteEventStore(database);
+    const indexer = new Indexer({
+      source: new RpcLogSource(provider, contracts),
+      store,
+      startBlock: deployment.deploymentBlock,
+      confirmations: config.indexerConfirmations,
+      blockRange: config.indexerBlockRange,
+    });
+    const indexerLoop = new IndexerLoop(indexer, config.indexerPollMs, logger);
+
     const services = {
       bond: new BondService(contracts, chainId),
+      holders: new HolderService(store, contracts, logger),
       investors: new InvestorService({
         contracts,
         signers,
@@ -96,9 +112,11 @@ export async function createRuntime(
       async start() {
         server = app.listen(config.port, "127.0.0.1");
         await once(server, "listening");
+        indexerLoop.start();
         return { port: (server.address() as AddressInfo).port };
       },
       async close() {
+        await indexerLoop.stop();
         if (server?.listening) {
           await new Promise((resolve) => server?.close(resolve));
         }
