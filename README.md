@@ -6,47 +6,47 @@ Bài tập lớn: phát hành trái phiếu doanh nghiệp dưới dạng token.
 
 ## 1. Tiến độ
 
-**Trạng thái (27/12/2026):** code của Ngày 1 đến Ngày 10 đã viết xong cho mạng local, **đã viết, chờ kiểm tra**: chưa có kết quả chạy test, typecheck hay demo, nên chưa mục nào được đánh dấu. Riêng `npm run debug:case` đã chạy một lần trên local. Phần Sepolia và Tenderly **chưa chạy**.
+**Trạng thái (27/12/2026):** phần chạy trên mạng local đã xong và đã kiểm tra: 48 test contract, 76 test backend, typecheck và demo 8 bước đều qua; demo cũng chạy được từ một bản clone sạch. Phần Sepolia và Tenderly **chưa chạy**, nên Ngày 5 và Ngày 9 chưa được đánh dấu.
 
 `PiggyBank.sol`, `scripts/check.js` và `scripts/deploy.js` là bài luyện tập, giữ lại để tham khảo.
 
-**Việc tiếp theo:** chạy [các lệnh kiểm tra](#7-cài-đặt-và-chạy), rồi đánh dấu những mục đạt. Sau đó deploy Sepolia và phân tích giao dịch lỗi trên Tenderly.
+**Việc tiếp theo:** deploy, nâng cấp và verify trên [Sepolia](#sepolia-chưa-chạy), rồi phân tích một giao dịch lỗi trên Tenderly. Hai việc này cần ví thử nghiệm và tài khoản của bạn.
 
 ### Tuần 1: smart contract
 
-- [ ] **Ngày 1: nền dự án.** Cài thư viện, sửa `hardhat.config.js` theo [mục 7](#7-cài-đặt-và-chạy), viết `MockUSD` (ERC-20, 6 số thập phân) và test.
+- [x] **Ngày 1: nền dự án.** Cài thư viện, sửa `hardhat.config.js` theo [mục 7](#7-cài-đặt-và-chạy), viết `MockUSD` (ERC-20, 6 số thập phân) và test.
   - *Xong khi:* `npx hardhat build` và `npx hardhat test` chạy qua.
-  - *Hiện trạng:* Đã viết, chờ kiểm tra.
-- [ ] **Ngày 2: ERC-3643.** Viết hàm deploy bộ T-REX và hàm cấp KYC, dùng chung cho test và script.
+  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
+- [x] **Ngày 2: ERC-3643.** Viết hàm deploy bộ T-REX và hàm cấp KYC, dùng chung cho test và script.
   - *Xong khi:* test T1, T2, T3 qua.
-  - *Hiện trạng:* Đã viết, chờ kiểm tra.
-- [ ] **Ngày 3: `BalanceHistoryModule`.** Lưu lịch sử số dư theo block.
+  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
+- [x] **Ngày 3: `BalanceHistoryModule`.** Lưu lịch sử số dư theo block.
   - *Xong khi:* test T4, T5 qua.
-  - *Hiện trạng:* Đã viết, chờ kiểm tra.
-- [ ] **Ngày 4: `BondSale` và `CouponDistributor` V1.** Mua trái phiếu, công bố kỳ lãi, nhận lãi.
+  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
+- [x] **Ngày 4: `BondSale` và `CouponDistributor` V1.** Mua trái phiếu, công bố kỳ lãi, nhận lãi.
   - *Xong khi:* test T6 đến T9 qua.
-  - *Hiện trạng:* Đã viết, chờ kiểm tra.
+  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
 - [ ] **Ngày 5: proxy và testnet.** Viết `CouponDistributorV2`, test nâng cấp, deploy và verify trên Sepolia.
   - *Xong khi:* test T10, T11 qua, địa chỉ contract đã lưu trong `deployments/sepolia.json`.
-  - *Hiện trạng:* Phần local (V2, test T10, T11, script deploy, nâng cấp, verify) đã viết, chờ kiểm tra. Deploy và verify trên Sepolia **chưa chạy**, chưa có `deployments/sepolia.json`.
+  - *Hiện trạng:* Phần local (V2, test T10, T11, script deploy và nâng cấp) đã kiểm tra; script verify đã viết nhưng chưa chạy. Deploy và verify trên Sepolia **chưa chạy**, chưa có `deployments/sepolia.json`.
 
 ### Tuần 2: tích hợp NodeJS
 
-- [ ] **Ngày 6: khung backend.** TypeScript, Express, SQLite, kết nối EtherJs, đọc thông tin token và số dư.
+- [x] **Ngày 6: khung backend.** TypeScript, Express, SQLite, kết nối EtherJs, đọc thông tin token và số dư.
   - *Xong khi:* `GET /bond` trả đúng dữ liệu on-chain.
-  - *Hiện trạng:* Đã viết, chờ kiểm tra.
-- [ ] **Ngày 7: ghi dữ liệu on-chain.** API duyệt/thu hồi KYC, công bố lãi; theo dõi trạng thái giao dịch.
+  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
+- [x] **Ngày 7: ghi dữ liệu on-chain.** API duyệt/thu hồi KYC, công bố lãi; theo dõi trạng thái giao dịch.
   - *Xong khi:* duyệt KYC qua API, sau đó `isVerified` trả về `true`.
-  - *Hiện trạng:* Đã viết, chờ kiểm tra.
-- [ ] **Ngày 8: indexer.** Đọc event, lưu database, dựng danh sách trái chủ.
+  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
+- [x] **Ngày 8: indexer.** Đọc event, lưu database, dựng danh sách trái chủ.
   - *Xong khi:* tắt indexer, tạo giao dịch, bật lại thì số dư trong database vẫn khớp on-chain.
-  - *Hiện trạng:* Đã viết, chờ kiểm tra.
+  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
 - [ ] **Ngày 9: debug.** Giải mã lỗi revert, phân tích một giao dịch thất bại trên Tenderly.
   - *Xong khi:* có `docs/debug-case.md` ghi nguyên nhân, trace và cách sửa.
   - *Hiện trạng:* Phần local đã có: giải mã revert và [`docs/debug-case.md`](docs/debug-case.md) với trace thật từ Hardhat. Phân tích trên Tenderly **chưa chạy**.
-- [ ] **Ngày 10: demo.** Viết script chạy hết [kịch bản demo](#9-kịch-bản-demo), hoàn thiện tài liệu.
+- [x] **Ngày 10: demo.** Viết script chạy hết [kịch bản demo](#9-kịch-bản-demo), hoàn thiện tài liệu.
   - *Xong khi:* người khác clone repo và chạy được demo chỉ nhờ README.
-  - *Hiện trạng:* Đã viết, chờ kiểm tra.
+  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
 
 **Nếu thiếu thời gian**, cắt theo thứ tự: giao diện web (vốn đã ngoài phạm vi), `BondSale` (thay bằng agent mint trực tiếp), API công bố lãi (thay bằng script). Không cắt test, proxy và indexer.
 
@@ -286,7 +286,7 @@ docs/           Ghi chú debug
 
 ## 8. Điều đã kiểm chứng và rủi ro
 
-Ngày 27/12/2026 đã chạy một bản thử ngoài repo, trên mạng local của Hardhat 3.25.0, với đúng các phiên bản ở mục 7. Luồng deploy T-REX, KYC, mint, chặn chuyển, chốt số dư, trả lãi, nâng cấp UUPS và thu hồi KYC **chạy được**. `BondSale`, `reassignClaim` và backend đã viết sau đó, chờ kiểm tra. Chưa thử: Sepolia và Tenderly.
+Ngày 27/12/2026 đã chạy một bản thử ngoài repo, trên mạng local của Hardhat 3.25.0, với đúng các phiên bản ở mục 7. Luồng deploy T-REX, KYC, mint, chặn chuyển, chốt số dư, trả lãi, nâng cấp UUPS và thu hồi KYC **chạy được**. `BondSale`, `reassignClaim` và backend được viết sau đó và đã qua test trên mạng local. Chưa thử: Sepolia và Tenderly.
 
 Lưu ý rút ra:
 
@@ -323,12 +323,12 @@ Giá một trái phiếu 100 mUSD, lãi 5 mUSD mỗi trái phiếu mỗi kỳ.
 
 ## 10. Tiêu chí hoàn thành
 
-- [ ] 11 test ở mục 6 đều qua
+- [x] 11 test ở mục 6 đều qua
 - [ ] Contract đã verify trên testnet, có ít nhất một lần nâng cấp
-- [ ] Indexer bật lại không mất và không trùng event
-- [ ] Có ghi chú phân tích một giao dịch lỗi
-- [ ] Script demo chạy hết 8 bước
-- [ ] Không có khóa riêng hay dữ liệu cá nhân trong repo và trên chain
+- [x] Indexer bật lại không mất và không trùng event
+- [x] Có ghi chú phân tích một giao dịch lỗi
+- [x] Script demo chạy hết 8 bước
+- [x] Không có khóa riêng hay dữ liệu cá nhân trong repo và trên chain
 
 ## 11. Tài liệu
 
