@@ -42,4 +42,17 @@ describe("Error handler", () => {
     assert.equal(status, 202);
     assert.deepEqual(body, { hash: HASH, status: "PENDING", purpose: "approve-coupon-funding" });
   });
+
+  it("answers 400 for a URL parameter with broken percent-encoding", async () => {
+    for (const [path, body] of [
+      ["/coupons/%zz"],
+      ["/transactions/%zz"],
+      ["/investors/%zz/kyc/approve", {}],
+    ] as const) {
+      const response = await request({}, path, body);
+
+      assert.equal(response.status, 400, path);
+      assert.equal(response.body.error.code, "INVALID_INPUT");
+    }
+  });
 });

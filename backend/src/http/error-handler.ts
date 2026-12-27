@@ -56,6 +56,9 @@ function toResponse(error: unknown): ErrorResponse {
   if (isBodyParserError(error)) {
     return { status: error.status, code: "INVALID_INPUT", message: "The body cannot be read" };
   }
+  if (isUndecodableUrl(error)) {
+    return { status: 400, code: "INVALID_INPUT", message: "The URL cannot be decoded" };
+  }
   if (isRpcError(error)) {
     return { status: 502, code: "RPC_ERROR", message: "The RPC node request failed" };
   }
@@ -65,6 +68,11 @@ function toResponse(error: unknown): ErrorResponse {
 function isBodyParserError(error: unknown): error is { status: number; type: string } {
   const { status, type } = (error ?? {}) as { status?: unknown; type?: unknown };
   return typeof type === "string" && typeof status === "number" && status < 500;
+}
+
+// The router marks a parameter with broken percent-encoding this way.
+function isUndecodableUrl(error: unknown): boolean {
+  return error instanceof URIError && (error as { status?: unknown }).status === 400;
 }
 
 function isRpcError(error: unknown): boolean {
