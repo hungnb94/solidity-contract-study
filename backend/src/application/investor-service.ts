@@ -85,7 +85,7 @@ export class InvestorService {
       this.#require(wallet);
       const claim = this.#investors.activeClaim(wallet);
       if (!claim) {
-        throw new AppError(409, "NO_ACTIVE_CLAIM", "The investor has no active claim to revoke");
+        throw new AppError("NO_ACTIVE_CLAIM", "The investor has no active claim to revoke");
       }
 
       const { claimIssuer, identityRegistry } = this.#contracts;
@@ -113,7 +113,7 @@ export class InvestorService {
 
   #require(wallet: string): Investor {
     const investor = this.#investors.find(wallet);
-    if (!investor) throw new AppError(404, "NOT_FOUND", "Unknown investor");
+    if (!investor) throw new AppError("NOT_FOUND", "Unknown investor");
     return investor;
   }
 

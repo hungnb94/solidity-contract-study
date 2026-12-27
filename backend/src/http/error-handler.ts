@@ -1,13 +1,20 @@
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 
-import { AppError } from "../application/errors.js";
+import { AppError, type ErrorCode } from "../application/errors.js";
 import {
   ContractRevertError,
   TransactionFailedError,
   TransactionPendingError,
 } from "../chain/tx-sender.js";
 import type { Logger } from "../logger.js";
+
+const STATUS_BY_CODE: Record<ErrorCode, number> = {
+  INVALID_INPUT: 400,
+  UNAUTHORIZED: 401,
+  NOT_FOUND: 404,
+  NO_ACTIVE_CLAIM: 409,
+};
 
 interface ErrorResponse {
   status: number;
@@ -38,8 +45,8 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
 
 function toResponse(error: unknown): ErrorResponse {
   if (error instanceof AppError) {
-    const { status, code, message, details } = error;
-    return { status, code, message, details };
+    const { code, message, details } = error;
+    return { status: STATUS_BY_CODE[code], code, message, details };
   }
   if (error instanceof ContractRevertError) {
     const { message, revert } = error;

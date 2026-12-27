@@ -13,7 +13,7 @@ export function requireApiKey(apiKey: string): RequestHandler {
     if (request.method !== "POST") return next();
     const provided = request.get("x-api-key");
     if (!provided || !timingSafeEqual(digest(provided), expected)) {
-      throw new AppError(401, "UNAUTHORIZED", "A valid x-api-key header is required");
+      throw new AppError("UNAUTHORIZED", "A valid x-api-key header is required");
     }
     next();
   };

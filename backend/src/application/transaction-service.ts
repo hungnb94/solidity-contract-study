@@ -60,6 +60,6 @@ export class TransactionService {
       const { from, to } = transaction;
       return { hash, status: "PENDING", blockNumber: null, from, to, gasUsed: null, error: null };
     }
-    throw new AppError(404, "NOT_FOUND", "Unknown transaction");
+    throw new AppError("NOT_FOUND", "Unknown transaction");
   }
 }

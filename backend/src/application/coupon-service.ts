@@ -28,7 +28,7 @@ export class CouponService {
     return this.#queue.run("declare", async () => {
       const { provider, contracts, signers, txSender } = this.#options;
       if (recordBlock >= (await provider.getBlockNumber())) {
-        throw new AppError(400, "INVALID_INPUT", "recordBlock must be a past block");
+        throw new AppError("INVALID_INPUT", "recordBlock must be a past block");
       }
 
       await this.#approveFunding(recordBlock, amountPerBond);
@@ -53,7 +53,7 @@ export class CouponService {
   find(id: number) {
     const { store } = this.#options;
     const coupon = store.coupon(id);
-    if (!coupon) throw new AppError(404, "NOT_FOUND", "Unknown coupon");
+    if (!coupon) throw new AppError("NOT_FOUND", "Unknown coupon");
 
     const claimed = store.claims(id);
     const claimants = new Set(claimed.map(({ wallet }) => wallet));

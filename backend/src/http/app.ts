@@ -40,7 +40,7 @@ export function createApp({ apiKey, logger, services }: AppOptions): Express {
   app.use("/investors", investorRoutes(services.investors));
   app.use("/transactions", transactionRoutes(services.transactions));
   app.use((request) => {
-    throw new AppError(404, "NOT_FOUND", `No route for ${request.method} ${request.path}`);
+    throw new AppError("NOT_FOUND", `No route for ${request.method} ${request.path}`);
   });
   app.use(errorHandler(logger));
   return app;
