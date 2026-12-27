@@ -4,6 +4,7 @@ import type { Contracts } from "../chain/contracts.js";
 import type { Signers } from "../chain/signers.js";
 import type { MinedTransaction, TxSender } from "../chain/tx-sender.js";
 import { KeyedQueue } from "../keyed-queue.js";
+import type { SqliteEventStore } from "../persistence/sqlite-event-store.js";
 import { AppError } from "./errors.js";
 
 export interface CouponServiceOptions {
@@ -11,6 +12,7 @@ export interface CouponServiceOptions {
   contracts: Contracts;
   signers: Signers;
   txSender: TxSender;
+  store: SqliteEventStore;
 }
 
 export class CouponService {
@@ -45,6 +47,33 @@ export class CouponService {
         transaction: { hash, status, blockNumber },
       };
     });
+  }
+
+  // Answered from the indexed events only, so that all parts describe one block.
+  find(id: number) {
+    const { store } = this.#options;
+    const coupon = store.coupon(id);
+    if (!coupon) throw new AppError(404, "NOT_FOUND", "Unknown coupon");
+
+    const claimed = store.claims(id);
+    const claimants = new Set(claimed.map(({ wallet }) => wallet));
+    const amountPerBond = BigInt(coupon.amountPerBond);
+    const unclaimed = store
+      .couponUnits(id)
+      .filter(({ wallet }) => !claimants.has(wallet))
+      .map(({ wallet, units }) => ({
+        wallet,
+        units,
+        amount: String(BigInt(units) * amountPerBond),
+      }));
+    const claimedAmount = claimed.reduce((sum, { amount }) => sum + BigInt(amount), 0n);
+    return {
+      ...coupon,
+      claimedAmount: String(claimedAmount),
+      claimed,
+      unclaimed,
+      indexedBlock: store.cursor()?.number ?? null,
+    };
   }
 
   // Approves only when the declaration can then succeed; otherwise the declaration

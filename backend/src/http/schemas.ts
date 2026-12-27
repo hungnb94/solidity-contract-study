@@ -27,3 +27,10 @@ export const declareCouponSchema = z.strictObject({
     .regex(/^[1-9]\d{0,29}$/, "not a positive integer string")
     .transform((value) => BigInt(value)),
 });
+
+export const couponParamsSchema = z.strictObject({
+  id: z
+    .string()
+    .regex(/^\d{1,15}$/, "not a coupon id")
+    .transform(Number),
+});

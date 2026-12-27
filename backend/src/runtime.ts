@@ -94,7 +94,7 @@ export async function createRuntime(
 
     const services = {
       bond: new BondService(contracts, chainId),
-      coupons: new CouponService({ provider, contracts, signers, txSender }),
+      coupons: new CouponService({ provider, contracts, signers, txSender, store }),
       holders: new HolderService(store, contracts, logger),
       investors: new InvestorService({
         contracts,
