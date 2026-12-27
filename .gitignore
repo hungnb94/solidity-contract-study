@@ -3,3 +3,6 @@ artifacts/
 cache/
 types/
 .env
+.idea/
+deployments/localhost.json
+backend/data/
