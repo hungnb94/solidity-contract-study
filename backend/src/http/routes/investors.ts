@@ -14,5 +14,9 @@ export function investorRoutes(investors: InvestorService): Router {
     const { wallet } = walletParamsSchema.parse(request.params);
     response.json(await investors.approve(wallet));
   });
+  router.post("/:wallet/kyc/revoke", async (request, response) => {
+    const { wallet } = walletParamsSchema.parse(request.params);
+    response.json(await investors.revoke(wallet));
+  });
   return router;
 }

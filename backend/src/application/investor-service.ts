@@ -82,6 +82,29 @@ export class InvestorService {
     });
   }
 
+  revoke(wallet: string) {
+    return this.#queue.run(wallet, async () => {
+      this.#require(wallet);
+      const claim = this.#investors.activeClaim(wallet);
+      if (!claim) {
+        throw new AppError(409, "NO_ACTIVE_CLAIM", "The investor has no active claim to revoke");
+      }
+
+      const { claimIssuer, identityRegistry } = this.#contracts;
+      let transaction = null;
+      // An earlier call may have timed out after its transaction was mined.
+      if (!(await claimIssuer.isClaimRevoked(claim.signature))) {
+        const call = await claimIssuer.revokeClaimBySignature.populateTransaction(claim.signature);
+        transaction = summarize(
+          await this.#txSender.send(this.#signers.owner, "revoke-claim", call),
+        );
+      }
+      this.#investors.markRevoked(claim.signature);
+      const verified: boolean = await identityRegistry.isVerified(wallet);
+      return { wallet, verified, transaction };
+    });
+  }
+
   #require(wallet: string): Investor {
     const investor = this.#investors.find(wallet);
     if (!investor) throw new AppError(404, "NOT_FOUND", "Unknown investor");
