@@ -5,7 +5,8 @@
   "main": "hardhat.config.js",
   "scripts": {
     "build": "hardhat build",
-    "test": "hardhat test"
+    "test": "hardhat test",
+    "demo": "hardhat build && node scripts/demo.js"
   },
   "keywords": [],
   "author": "",
