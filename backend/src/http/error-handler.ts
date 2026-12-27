@@ -2,6 +2,11 @@ import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 
 import { AppError } from "../application/errors.js";
+import {
+  ContractRevertError,
+  TransactionFailedError,
+  TransactionPendingError,
+} from "../chain/tx-sender.js";
 import type { Logger } from "../logger.js";
 
 interface ErrorResponse {
@@ -14,6 +19,9 @@ interface ErrorResponse {
 export function errorHandler(logger: Logger): ErrorRequestHandler {
   return (error, request, response, next) => {
     if (response.headersSent) return next(error);
+    if (error instanceof TransactionPendingError) {
+      return void response.status(202).json({ hash: error.hash, status: "PENDING" });
+    }
     const { status, ...body } = toResponse(error);
     if (status >= 500) {
       logger.error("request_failed", {
@@ -31,6 +39,14 @@ function toResponse(error: unknown): ErrorResponse {
   if (error instanceof AppError) {
     const { status, code, message, details } = error;
     return { status, code, message, details };
+  }
+  if (error instanceof ContractRevertError) {
+    const { message, revert } = error;
+    return { status: 422, code: "CONTRACT_REVERT", message, details: revert };
+  }
+  if (error instanceof TransactionFailedError) {
+    const { message, hash, reason } = error;
+    return { status: 502, code: "TRANSACTION_FAILED", message, details: { hash, reason } };
   }
   if (error instanceof ZodError) {
     const details = error.issues.map(({ path, message }) => ({ path: path.join("."), message }));

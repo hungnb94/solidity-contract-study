@@ -8,16 +8,21 @@ import { BondService } from "./application/bond-service.js";
 import { loadAbis } from "./chain/artifacts.js";
 import { createContracts } from "./chain/contracts.js";
 import { type Deployment, readDeployment } from "./chain/deployment.js";
+import { RevertDecoder } from "./chain/revert-decoder.js";
+import { TxSender } from "./chain/tx-sender.js";
 import { type Config, ConfigError, loadConfig, readRpcUrl } from "./config.js";
 import { createApp } from "./http/app.js";
 import { createLogger, type Logger } from "./logger.js";
 import { bindDeployment, openDatabase } from "./persistence/database.js";
+import { TransactionRepository } from "./persistence/transaction-repository.js";
 
 const LOCAL_POLLING_MS = 200;
 const RPC_PROBE_TIMEOUT_MS = 10_000;
 
 export interface Runtime {
   config: Config;
+  signers: Signers;
+  txSender: TxSender;
   start(): Promise<{ port: number }>;
   close(): Promise<void>;
 }
@@ -63,12 +68,18 @@ export async function createRuntime(
       throw error;
     }
 
+    const decoder = new RevertDecoder(Object.values(abis));
+    const transactions = new TransactionRepository(database);
+    const txSender = new TxSender({ provider, transactions, decoder });
+
     const services = { bond: new BondService(contracts, chainId) };
     const app = createApp({ apiKey: config.apiKey, logger, services });
     let server: Server | undefined;
 
     return {
       config,
+      signers,
+      txSender,
       async start() {
         server = app.listen(config.port, "127.0.0.1");
         await once(server, "listening");
@@ -87,6 +98,8 @@ export async function createRuntime(
     throw error;
   }
 }
+
+export type Signers = ReturnType<typeof createSigners>;
 
 function createSigners(config: Config, deployment: Deployment, provider: JsonRpcProvider) {
   const signer = (variable: string, key: string, role: "owner" | "agent" | "claimSigner") => {
