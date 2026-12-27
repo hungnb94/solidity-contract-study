@@ -80,3 +80,11 @@ export async function startChain() {
     },
   };
 }
+
+export async function mintBonds(chain: TestChain, to: string, amount: bigint) {
+  await (await chain.contracts(chain.wallet("agent")).token.mint(to, amount)).wait();
+}
+
+export async function transferBonds(chain: TestChain, from: Wallet, to: string, amount: bigint) {
+  await (await chain.contracts(from).token.transfer(to, amount)).wait();
+}
