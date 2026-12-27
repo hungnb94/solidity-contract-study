@@ -232,6 +232,8 @@ npm run debug:case    # tạo lại giao dịch lỗi và file trace
 
 `npm run demo` tự dựng chain và backend, rồi dừng đúng những gì nó đã tạo.
 
+GitHub Actions (`.github/workflows/ci.yml`) chạy build, typecheck và hai bộ test cho mỗi pull request và mỗi lần `main` thay đổi. CI không chạy demo.
+
 ### Chạy backend với node local
 
 ```bash
