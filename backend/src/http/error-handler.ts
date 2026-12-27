@@ -20,7 +20,8 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
   return (error, request, response, next) => {
     if (response.headersSent) return next(error);
     if (error instanceof TransactionPendingError) {
-      return void response.status(202).json({ hash: error.hash, status: "PENDING" });
+      const { hash, purpose } = error;
+      return void response.status(202).json({ hash, status: "PENDING", purpose });
     }
     const { status, ...body } = toResponse(error);
     if (status >= 500) {

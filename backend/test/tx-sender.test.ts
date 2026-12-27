@@ -101,6 +101,7 @@ describe("TxSender", () => {
         createSender({ receiptTimeoutMs: 300 }).send(owner, "mint", call),
         (error: Error) => {
           assert.ok(error instanceof TransactionPendingError);
+          assert.equal(error.purpose, "mint");
           assert.equal(transactions.find(error.hash)?.status, "PENDING");
           return true;
         },

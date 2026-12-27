@@ -41,7 +41,10 @@ export class TransactionFailedError extends Error {
 export class TransactionPendingError extends Error {
   override name = "TransactionPendingError";
 
-  constructor(readonly hash: string) {
+  constructor(
+    readonly hash: string,
+    readonly purpose: string,
+  ) {
     super(`Transaction ${hash} is still pending`);
   }
 }
@@ -73,8 +76,8 @@ export class TxSender {
       const signed = await this.#sign(signer, call);
       const hash = Transaction.from(signed).hash as string;
       this.#transactions.insertPending({ hash, signer: signer.address, purpose });
-      await this.#broadcast(signed, hash);
-      return this.#waitForResult(hash);
+      await this.#broadcast(signed, hash, purpose);
+      return this.#waitForResult(hash, purpose);
     });
   }
 
@@ -90,12 +93,12 @@ export class TxSender {
     }
   }
 
-  async #broadcast(signed: string, hash: string): Promise<void> {
+  async #broadcast(signed: string, hash: string, purpose: string): Promise<void> {
     try {
       await this.#provider.broadcastTransaction(signed);
     } catch (error) {
       const known = await this.#isKnown(hash);
-      if (known === null) throw new TransactionPendingError(hash);
+      if (known === null) throw new TransactionPendingError(hash, purpose);
       if (!known) {
         const reason = (error as { shortMessage?: string }).shortMessage ?? "Broadcast failed";
         this.#transactions.markFailed(hash, reason);
@@ -115,11 +118,11 @@ export class TxSender {
     }
   }
 
-  async #waitForResult(hash: string): Promise<MinedTransaction> {
+  async #waitForResult(hash: string, purpose: string): Promise<MinedTransaction> {
     const receipt = await this.#provider
       .waitForTransaction(hash, 1, this.#receiptTimeoutMs)
       .catch(() => null);
-    if (!receipt) throw new TransactionPendingError(hash);
+    if (!receipt) throw new TransactionPendingError(hash, purpose);
 
     const { blockNumber } = receipt;
     if (receipt.status !== 1) {

@@ -180,6 +180,7 @@ Thêm `reassignClaim(couponId, lostWallet, newWallet)`. Khi một ví bị mất
 | `GET /transactions/:hash` | Trạng thái, lý do lỗi đã giải mã |
 
 - **Giao dịch:** gửi tuần tự theo từng ví để không trùng nonce, lưu `PENDING`, `MINED` hoặc `FAILED`. Gọi `staticCall` trước để bắt lỗi khi chưa tốn gas.
+- **Trả lời 202:** giao dịch chưa vào block trong 60 giây, body có `hash` và `purpose`. Với `POST /coupons`, `purpose` là `approve-coupon-funding` nghĩa là kỳ lãi **chưa** được công bố: đợi giao dịch đó vào block rồi gọi lại.
 - **Bảo vệ API:** các API `POST` cần header `x-api-key`. Backend chỉ bind `127.0.0.1`.
 - **Đầu vào:** số tiền là chuỗi số nguyên theo đơn vị nhỏ nhất (5 mUSD là `"5000000"`); trường lạ bị từ chối.
 
