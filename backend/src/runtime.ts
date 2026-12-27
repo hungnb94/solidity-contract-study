@@ -118,10 +118,12 @@ export async function createRuntime(
         return { port: (server.address() as AddressInfo).port };
       },
       async close() {
+        // Closing first refuses new requests while the indexer finishes its current range.
+        const closed = server?.listening
+          ? new Promise((resolve) => server?.close(resolve))
+          : undefined;
         await indexerLoop.stop();
-        if (server?.listening) {
-          await new Promise((resolve) => server?.close(resolve));
-        }
+        await closed;
         provider.destroy();
         database.close();
       },

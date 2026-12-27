@@ -16,12 +16,12 @@ export class Indexer {
     this.#options = options;
   }
 
-  async syncOnce(): Promise<void> {
+  async syncOnce(signal?: AbortSignal): Promise<void> {
     const { source, store, startBlock, confirmations, blockRange } = this.#options;
     await this.#rollBackReorg();
     const safeHead = (await source.headBlock()) - confirmations;
     const cursor = store.cursor();
-    for (let from = cursor ? cursor.number + 1 : startBlock; from <= safeHead; from += blockRange) {
+    for (let from = cursor ? cursor.number + 1 : startBlock; from <= safeHead && !signal?.aborted; from += blockRange) {
       const to = Math.min(from + blockRange - 1, safeHead);
       const { events, blocks } = await source.read({ from, to });
       // A reorg during the read would otherwise be hidden behind the new cursor.

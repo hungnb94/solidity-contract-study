@@ -7,7 +7,7 @@ export class IndexerLoop {
   readonly #logger: Logger;
   #timer: NodeJS.Timeout | undefined;
   #running: Promise<void> = Promise.resolve();
-  #stopped = false;
+  readonly #stopping = new AbortController();
 
   constructor(indexer: Indexer, intervalMs: number, logger: Logger) {
     this.#indexer = indexer;
@@ -20,7 +20,7 @@ export class IndexerLoop {
   }
 
   async stop(): Promise<void> {
-    this.#stopped = true;
+    this.#stopping.abort();
     clearTimeout(this.#timer);
     await this.#running;
   }
@@ -28,14 +28,14 @@ export class IndexerLoop {
   // The next run is scheduled only after this one, so two syncs never overlap.
   #runThenSchedule(): void {
     this.#running = this.#indexer
-      .syncOnce()
+      .syncOnce(this.#stopping.signal)
       .catch((error) => {
         this.#logger.error("indexer_sync_failed", {
           error: error?.shortMessage ?? error?.message,
         });
       })
       .then(() => {
-        if (this.#stopped) return;
+        if (this.#stopping.signal.aborted) return;
         this.#timer = setTimeout(() => this.#runThenSchedule(), this.#intervalMs);
       });
   }
