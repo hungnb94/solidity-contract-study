@@ -6,7 +6,8 @@
   "scripts": {
     "build": "hardhat build",
     "test": "hardhat test",
-    "demo": "hardhat build && node scripts/demo.js"
+    "demo": "hardhat build && node scripts/demo.js",
+    "debug:case": "hardhat build && node scripts/debug-failed-tx.js"
   },
   "keywords": [],
   "author": "",

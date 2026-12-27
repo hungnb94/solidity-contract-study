@@ -1,0 +1,101 @@
+{
+  "hash": "0x84d7ac5173f303849d44c4803d0bcc9ab3f048bf1f752f649a4fb096e723a6ed",
+  "block": 32,
+  "status": 0,
+  "gasLimit": "1000000",
+  "gasUsed": "73930",
+  "from": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+  "to": "0xD862E0da5356A6a15e53D2f714128fE8d7eC5bDf",
+  "calldata": "0xa9059cbb00000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a650000000000000000000000000000000000000000000000000000000000000028",
+  "decodedCall": "transfer(0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65, 40)",
+  "revertReason": "Transfer not possible",
+  "wallets": {
+    "investorA": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+    "investorB": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"
+  },
+  "investorBIsVerified": false,
+  "callTree": {
+    "type": "CALL",
+    "to": "0xd862e0da5356a6a15e53d2f714128fe8d7ec5bdf",
+    "contract": "token",
+    "function": "transfer(address,uint256)",
+    "output": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000155472616e73666572206e6f7420706f737369626c650000000000000000000000",
+    "gasUsed": "0x120ca",
+    "error": "execution reverted",
+    "calls": [
+      {
+        "type": "STATICCALL",
+        "to": "0xa51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0",
+        "contract": null,
+        "function": "getTokenImplementation()",
+        "output": "0x0000000000000000000000000165878a594ca255338adfa4d48449f69242eb8f",
+        "gasUsed": "0x138a"
+      },
+      {
+        "type": "DELEGATECALL",
+        "to": "0x0165878a594ca255338adfa4d48449f69242eb8f",
+        "contract": null,
+        "function": "transfer(address,uint256)",
+        "output": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000155472616e73666572206e6f7420706f737369626c650000000000000000000000",
+        "gasUsed": "0x9a3a",
+        "error": "execution reverted",
+        "calls": [
+          {
+            "type": "STATICCALL",
+            "to": "0x97aeccdfde736193272884486ce69d1de5304737",
+            "contract": "identityRegistry",
+            "function": "isVerified(address)",
+            "output": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "gasUsed": "0x612c",
+            "calls": [
+              {
+                "type": "STATICCALL",
+                "to": "0xa51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0",
+                "contract": null,
+                "function": "getIRImplementation()",
+                "output": "0x0000000000000000000000002279b7a0a67db372996a5fab50d91eaa73d2ebe6",
+                "gasUsed": "0xbc1"
+              },
+              {
+                "type": "DELEGATECALL",
+                "to": "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6",
+                "contract": null,
+                "function": "isVerified(address)",
+                "output": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "gasUsed": "0x407a",
+                "calls": [
+                  {
+                    "type": "STATICCALL",
+                    "to": "0xcddf5e4316e4088e4dd13d4c5237ab4a25743d76",
+                    "contract": null,
+                    "function": "storedIdentity(address)",
+                    "output": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    "gasUsed": "0x2adf",
+                    "calls": [
+                      {
+                        "type": "STATICCALL",
+                        "to": "0xa51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0",
+                        "contract": null,
+                        "function": "getIRSImplementation()",
+                        "output": "0x0000000000000000000000008a791620dd6260079bf849dc5567adc3f2fdc318",
+                        "gasUsed": "0xbd6"
+                      },
+                      {
+                        "type": "DELEGATECALL",
+                        "to": "0x8a791620dd6260079bf849dc5567adc3f2fdc318",
+                        "contract": null,
+                        "function": "storedIdentity(address)",
+                        "output": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "gasUsed": "0xa18"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
