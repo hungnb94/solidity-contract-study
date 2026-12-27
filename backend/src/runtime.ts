@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { JsonRpcProvider, Wallet } from "ethers";
 
 import { BondService } from "./application/bond-service.js";
+import { InvestorService } from "./application/investor-service.js";
 import { TransactionService } from "./application/transaction-service.js";
 import { loadAbis } from "./chain/artifacts.js";
 import { createContracts } from "./chain/contracts.js";
@@ -15,6 +16,7 @@ import { type Config, ConfigError, loadConfig, readRpcUrl } from "./config.js";
 import { createApp } from "./http/app.js";
 import { createLogger, type Logger } from "./logger.js";
 import { bindDeployment, openDatabase } from "./persistence/database.js";
+import { InvestorRepository } from "./persistence/investor-repository.js";
 import { TransactionRepository } from "./persistence/transaction-repository.js";
 
 const LOCAL_POLLING_MS = 200;
@@ -75,6 +77,12 @@ export async function createRuntime(
 
     const services = {
       bond: new BondService(contracts, chainId),
+      investors: new InvestorService({
+        contracts,
+        signers,
+        txSender,
+        investors: new InvestorRepository(database),
+      }),
       transactions: new TransactionService(provider, transactions, decoder),
     };
     const app = createApp({ apiKey: config.apiKey, logger, services });

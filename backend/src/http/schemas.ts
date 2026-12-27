@@ -1,4 +1,15 @@
+import { getAddress, isAddress, ZeroAddress } from "ethers";
 import { z } from "zod";
+
+const walletSchema = z
+  .string()
+  .refine((value) => isAddress(value) && value !== ZeroAddress, "not a wallet address")
+  .transform((value) => getAddress(value));
+
+export const createInvestorSchema = z.strictObject({
+  wallet: walletSchema,
+  country: z.number().int().min(1).max(999),
+});
 
 export const transactionParamsSchema = z.strictObject({
   hash: z
