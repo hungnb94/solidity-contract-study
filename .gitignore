@@ -4,3 +4,4 @@ cache/
 types/
 .env
 .idea/
+deployments/localhost.json
