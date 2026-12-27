@@ -3,7 +3,7 @@ import { ZeroAddress } from "ethers";
 import type { Contracts } from "../chain/contracts.js";
 import { ECDSA_SCHEME, KYC_TOPIC, signKycClaim } from "../chain/kyc-claim.js";
 import type { Signers } from "../chain/signers.js";
-import type { MinedTransaction, TxSender } from "../chain/tx-sender.js";
+import type { Call, TxSender } from "../chain/tx-sender.js";
 import { KeyedQueue } from "../keyed-queue.js";
 import type { Investor, InvestorRepository } from "../persistence/investor-repository.js";
 import { AppError } from "./errors.js";
@@ -43,9 +43,7 @@ export class InvestorService {
       let transaction = null;
       if (identity === ZeroAddress) {
         const call = await idFactory.createIdentity.populateTransaction(wallet, wallet);
-        transaction = summarize(
-          await this.#txSender.send(this.#signers.owner, "create-identity", call),
-        );
+        transaction = await this.#send(this.#signers.owner, "create-identity", call);
         identity = await idFactory.getIdentity(wallet);
       }
       this.#investors.insert({ wallet, identity, country });
@@ -95,14 +93,17 @@ export class InvestorService {
       // An earlier call may have timed out after its transaction was mined.
       if (!(await claimIssuer.isClaimRevoked(claim.signature))) {
         const call = await claimIssuer.revokeClaimBySignature.populateTransaction(claim.signature);
-        transaction = summarize(
-          await this.#txSender.send(this.#signers.owner, "revoke-claim", call),
-        );
+        transaction = await this.#send(this.#signers.owner, "revoke-claim", call);
       }
       this.#investors.markRevoked(claim.signature);
       const verified: boolean = await identityRegistry.isVerified(wallet);
       return { wallet, verified, transaction };
     });
+  }
+
+  async #send(signer: Signers["owner"], purpose: string, call: Call) {
+    const { hash, status, blockNumber } = await this.#txSender.send(signer, purpose, call);
+    return { hash, status, blockNumber };
   }
 
   #require(wallet: string): Investor {
@@ -121,8 +122,4 @@ export class InvestorService {
     this.#investors.addClaim({ wallet, ...claim });
     return claim;
   }
-}
-
-function summarize({ hash, status, blockNumber }: MinedTransaction) {
-  return { hash, status, blockNumber };
 }
