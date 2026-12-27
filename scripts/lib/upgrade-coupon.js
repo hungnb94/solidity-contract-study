@@ -26,17 +26,23 @@ export async function upgradeCouponDistributor({ connection, deploymentFile }) {
     await ethers.getContractFactory("CouponDistributorV2"),
     { kind: "uups" },
   );
-  await next.deploymentTransaction()?.wait();
+  await next.deployTransaction.wait();
 
   const couponsAfter = await next.couponCount();
   if (couponsAfter !== couponsBefore) {
     throw new Error(`Coupon count changed during the upgrade: ${couponsBefore} to ${couponsAfter}`);
   }
 
-  deployment.couponDistributor = {
-    version: TARGET_VERSION,
-    implementation: await upgrades.erc1967.getImplementationAddress(address),
-  };
+  const version = await next.version();
+  const implementation = await upgrades.erc1967.getImplementationAddress(address);
+  if (
+    version !== BigInt(TARGET_VERSION) ||
+    implementation === deployment.couponDistributor.implementation
+  ) {
+    throw new Error(`${address} still runs the old implementation`);
+  }
+
+  deployment.couponDistributor = { version: TARGET_VERSION, implementation };
   await writeDeployment(deploymentFile, deployment, { overwrite: true });
   return { upgraded: true, address };
 }

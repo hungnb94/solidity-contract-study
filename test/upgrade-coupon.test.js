@@ -1,5 +1,6 @@
+import { upgrades as upgradesFor } from "@openzeppelin/hardhat-upgrades";
 import { expect } from "chai";
-import { network } from "hardhat";
+import hre, { network } from "hardhat";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -63,5 +64,39 @@ describe("Coupon distributor upgrade script", () => {
 
     expect(result.upgraded).to.equal(false);
     expect(await ethers.provider.getBlockNumber()).to.equal(before);
+  });
+});
+
+describe("Coupon distributor upgrade script on a chain that mines late", () => {
+  let connection, directory;
+
+  before(async () => {
+    connection = await network.create();
+    directory = await mkdtemp(join(tmpdir(), "bond-upgrade-late-"));
+  });
+
+  after(async () => {
+    await connection.close();
+    await rm(directory, { recursive: true, force: true });
+  });
+
+  it("records V2 only once the upgrade transaction is mined", async () => {
+    const { ethers } = connection;
+    const deploymentFile = deploymentPath("localhost", directory);
+    const { deployment } = await deployBondSystem(connection);
+    await writeDeployment(deploymentFile, deployment);
+    // Deployed beforehand so that the upgrade itself is the only transaction left pending.
+    const upgrades = await upgradesFor(hre, connection);
+    const implementation = await upgrades.deployImplementation(
+      await ethers.getContractFactory("CouponDistributorV2"),
+      { kind: "uups" },
+    );
+    await ethers.provider.send("evm_setAutomine", [false]);
+    await ethers.provider.send("evm_setIntervalMining", [200]);
+
+    await upgradeCouponDistributor({ connection, deploymentFile });
+
+    const written = await readDeployment(deploymentFile);
+    expect(written.couponDistributor.implementation).to.equal(implementation);
   });
 });
