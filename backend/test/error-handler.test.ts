@@ -3,7 +3,7 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { describe, it } from "node:test";
 
-import { TransactionPendingError } from "../src/chain/tx-sender.js";
+import { TransactionFailedError, TransactionPendingError } from "../src/chain/tx-sender.js";
 import { createApp, type Services } from "../src/http/app.js";
 import { createLogger } from "../src/logger.js";
 
@@ -54,5 +54,13 @@ describe("Error handler", () => {
       assert.equal(response.status, 400, path);
       assert.equal(response.body.error.code, "INVALID_INPUT");
     }
+  });
+
+  it("answers 502 with the reason of a failed transaction", async () => {
+    const { status, body } = await declare(new TransactionFailedError(HASH, "out of gas"));
+
+    assert.equal(status, 502);
+    assert.equal(body.error.code, "TRANSACTION_FAILED");
+    assert.deepEqual(body.error.details, { hash: HASH, reason: "out of gas" });
   });
 });
