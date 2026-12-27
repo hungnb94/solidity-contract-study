@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { JsonRpcProvider, Wallet } from "ethers";
 
 import { BondService } from "./application/bond-service.js";
+import { TransactionService } from "./application/transaction-service.js";
 import { loadAbis } from "./chain/artifacts.js";
 import { createContracts } from "./chain/contracts.js";
 import { type Deployment, readDeployment } from "./chain/deployment.js";
@@ -72,7 +73,10 @@ export async function createRuntime(
     const transactions = new TransactionRepository(database);
     const txSender = new TxSender({ provider, transactions, decoder });
 
-    const services = { bond: new BondService(contracts, chainId) };
+    const services = {
+      bond: new BondService(contracts, chainId),
+      transactions: new TransactionService(provider, transactions, decoder),
+    };
     const app = createApp({ apiKey: config.apiKey, logger, services });
     let server: Server | undefined;
 

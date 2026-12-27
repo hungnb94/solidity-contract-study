@@ -2,13 +2,16 @@ import express, { type Express } from "express";
 
 import type { BondService } from "../application/bond-service.js";
 import { AppError } from "../application/errors.js";
+import type { TransactionService } from "../application/transaction-service.js";
 import type { Logger } from "../logger.js";
 import { requireApiKey } from "./auth.js";
 import { errorHandler } from "./error-handler.js";
 import { bondRoutes } from "./routes/bond.js";
+import { transactionRoutes } from "./routes/transactions.js";
 
 export interface Services {
   bond: BondService;
+  transactions: TransactionService;
 }
 
 export interface AppOptions {
@@ -23,6 +26,7 @@ export function createApp({ apiKey, logger, services }: AppOptions): Express {
   app.use(requireApiKey(apiKey));
   app.use(express.json({ limit: "16kb" }));
   app.use("/bond", bondRoutes(services.bond));
+  app.use("/transactions", transactionRoutes(services.transactions));
   app.use((request) => {
     throw new AppError(404, "NOT_FOUND", `No route for ${request.method} ${request.path}`);
   });
