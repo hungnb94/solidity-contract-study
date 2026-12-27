@@ -50,6 +50,8 @@ async function startBackend() {
     API_KEY: apiKey,
   };
   for (const variable of BACKEND_VARIABLES) delete env[variable];
+  // A backend started after a signal cleanup began would be left running.
+  if (cleaning) throw new Error("The demo is stopping");
 
   const child = spawn(process.execPath, ["--import", "tsx", "src/main.ts"], {
     cwd: BACKEND_DIR,
