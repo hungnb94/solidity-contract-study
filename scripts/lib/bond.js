@@ -2,13 +2,12 @@ import { upgrades as upgradesFor } from "@openzeppelin/hardhat-upgrades";
 import hre from "hardhat";
 
 import { LOCAL_CHAIN_ID } from "./deployments.js";
+import { createDeployer, send } from "./transactions.js";
 import { deployTrexSuite } from "./trex.js";
 
 const PRICE = 100_000_000n;
 const MAX_SUPPLY = 1_000n;
 const OWNER_CASH = 1_000_000_000_000n;
-
-const send = async (transaction) => (await transaction).wait();
 
 async function defaultRoles(ethers, chainId) {
   const [owner, agent, claimSigner] = await ethers.getSigners();
@@ -29,11 +28,7 @@ export async function deployBondSystem(connection, options = {}) {
   const agentAddress = ethers.getAddress(roles.agentAddress);
   const claimSignerAddress = ethers.getAddress(roles.claimSignerAddress);
 
-  const deploy = async (name, args = []) => {
-    const contract = await ethers.deployContract(name, args, owner);
-    await contract.waitForDeployment();
-    return contract;
-  };
+  const deploy = createDeployer(ethers, owner);
   const deploymentBlock = (await ethers.provider.getBlockNumber()) + 1;
 
   const usd = await deploy("MockUSD");

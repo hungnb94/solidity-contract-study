@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 
 import { readDeployment } from "./lib/deployments.js";
 import { startLocalChain } from "./lib/local-chain.js";
+import { send } from "./lib/transactions.js";
 import { upgradeCouponDistributor } from "./lib/upgrade-coupon.js";
 
 const BACKEND_DIR = fileURLToPath(new URL("../backend", import.meta.url));
@@ -134,8 +135,6 @@ async function waitForHolders(block) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
 }
-
-const send = async (transaction) => (await transaction).wait();
 
 async function expectRevert(promise, reason) {
   try {

@@ -1,9 +1,8 @@
+import { send } from "./transactions.js";
 import { KYC_TOPIC } from "./trex.js";
 
 const ECDSA_SCHEME = 1;
 const DEFAULT_COUNTRY = 704;
-
-const send = async (transaction) => (await transaction).wait();
 
 export async function createIdentity({ ethers, idFactory, owner, wallet }) {
   let identityAddress = await idFactory.getIdentity(wallet);

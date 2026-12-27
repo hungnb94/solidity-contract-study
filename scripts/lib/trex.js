@@ -1,3 +1,5 @@
+import { createDeployer, send } from "./transactions.js";
+
 const SALT = "BOND1";
 const CLAIM_PURPOSE = 3;
 const ECDSA_KEY_TYPE = 1;
@@ -22,12 +24,7 @@ export async function deployTrexSuite({
   moduleAddresses,
 }) {
   const Z = ethers.ZeroAddress;
-  const send = async (transaction) => (await transaction).wait();
-  const deploy = async (name, args = []) => {
-    const contract = await ethers.deployContract(name, args, owner);
-    await contract.waitForDeployment();
-    return contract;
-  };
+  const deploy = createDeployer(ethers, owner);
 
   const identityImplementation = await deploy("Identity", [owner.address, true]);
   const identityAuthority = await deploy(
