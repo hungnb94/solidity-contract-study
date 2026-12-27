@@ -1,6 +1,9 @@
+import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+import type { Wallet } from "ethers";
 
 import { createLogger } from "../../src/logger.js";
 import { createRuntime } from "../../src/runtime.js";
@@ -59,4 +62,15 @@ export async function startApi(chain: TestChain, overrides: Record<string, strin
       await remove();
     },
   };
+}
+
+export async function approveKyc(api: TestApi, investor: Wallet) {
+  const created = await api.request("POST", "/investors", {
+    body: { wallet: investor.address, country: 704 },
+  });
+  assert.ok(created.status === 200 || created.status === 201, JSON.stringify(created.body));
+  const approved = await api.request("POST", `/investors/${investor.address}/kyc/approve`);
+  assert.equal(approved.status, 200, JSON.stringify(approved.body));
+  const { to, data } = approved.body.call;
+  await (await investor.sendTransaction({ to, data })).wait();
 }

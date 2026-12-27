@@ -1,7 +1,7 @@
 import express, { type Router } from "express";
 
 import type { InvestorService } from "../../application/investor-service.js";
-import { createInvestorSchema } from "../schemas.js";
+import { createInvestorSchema, walletParamsSchema } from "../schemas.js";
 
 export function investorRoutes(investors: InvestorService): Router {
   const router = express.Router();
@@ -9,6 +9,10 @@ export function investorRoutes(investors: InvestorService): Router {
     const { wallet, country } = createInvestorSchema.parse(request.body);
     const { created, investor } = await investors.create(wallet, country);
     response.status(created ? 201 : 200).json(investor);
+  });
+  router.post("/:wallet/kyc/approve", async (request, response) => {
+    const { wallet } = walletParamsSchema.parse(request.params);
+    response.json(await investors.approve(wallet));
   });
   return router;
 }

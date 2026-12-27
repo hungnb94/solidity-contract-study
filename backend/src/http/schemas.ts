@@ -6,6 +6,8 @@ const walletSchema = z
   .refine((value) => isAddress(value) && value !== ZeroAddress, "not a wallet address")
   .transform((value) => getAddress(value));
 
+export const walletParamsSchema = z.strictObject({ wallet: walletSchema });
+
 export const createInvestorSchema = z.strictObject({
   wallet: walletSchema,
   country: z.number().int().min(1).max(999),

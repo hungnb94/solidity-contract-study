@@ -1,10 +1,12 @@
 import { ZeroAddress } from "ethers";
 
 import type { Contracts } from "../chain/contracts.js";
+import { ECDSA_SCHEME, KYC_TOPIC, signKycClaim } from "../chain/kyc-claim.js";
 import type { Signers } from "../chain/signers.js";
 import type { MinedTransaction, TxSender } from "../chain/tx-sender.js";
 import { KeyedQueue } from "../keyed-queue.js";
-import type { InvestorRepository } from "../persistence/investor-repository.js";
+import type { Investor, InvestorRepository } from "../persistence/investor-repository.js";
+import { AppError } from "./errors.js";
 
 export interface InvestorServiceOptions {
   contracts: Contracts;
@@ -49,6 +51,52 @@ export class InvestorService {
       this.#investors.insert({ wallet, identity, country });
       return { created: true, investor: { wallet, identity, country, transaction } };
     });
+  }
+
+  // At most one claim is active per wallet: a second one could be added by the
+  // investor after a revocation and would restore the KYC.
+  approve(wallet: string) {
+    return this.#queue.run(wallet, async () => {
+      const investor = this.#require(wallet);
+      const { claimIssuer, identityRegistry, identityAt } = this.#contracts;
+      const claim = await this.#usableClaim(investor);
+
+      if (!(await identityRegistry.contains(wallet))) {
+        const registration = await identityRegistry.registerIdentity.populateTransaction(
+          wallet,
+          investor.identity,
+          investor.country,
+        );
+        await this.#txSender.send(this.#signers.agent, "register-identity", registration);
+      }
+
+      const data = identityAt(investor.identity).interface.encodeFunctionData("addClaim", [
+        KYC_TOPIC,
+        ECDSA_SCHEME,
+        await claimIssuer.getAddress(),
+        claim.signature,
+        claim.data,
+        "",
+      ]);
+      return { wallet, identity: investor.identity, call: { to: investor.identity, data, value: "0" } };
+    });
+  }
+
+  #require(wallet: string): Investor {
+    const investor = this.#investors.find(wallet);
+    if (!investor) throw new AppError(404, "NOT_FOUND", "Unknown investor");
+    return investor;
+  }
+
+  async #usableClaim({ wallet, identity }: Investor) {
+    const active = this.#investors.activeClaim(wallet);
+    if (active) {
+      if (!(await this.#contracts.claimIssuer.isClaimRevoked(active.signature))) return active;
+      this.#investors.markRevoked(active.signature);
+    }
+    const claim = await signKycClaim(this.#signers.claimSigner, identity);
+    this.#investors.addClaim({ wallet, ...claim });
+    return claim;
   }
 }
 
