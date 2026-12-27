@@ -4,7 +4,8 @@
   "description": "",
   "main": "hardhat.config.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "hardhat build",
+    "test": "hardhat test"
   },
   "keywords": [],
   "author": "",
@@ -12,7 +13,16 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
-    "hardhat": "^3.25.0"
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "4.0.0",
+    "@nomicfoundation/hardhat-verify": "3.1.6",
+    "@onchain-id/solidity": "2.2.1",
+    "@openzeppelin/contracts": "4.9.6",
+    "@openzeppelin/contracts-upgradeable": "4.9.6",
+    "@openzeppelin/hardhat-upgrades": "4.1.0",
+    "@tokenysolutions/t-rex": "4.1.6",
+    "hardhat": "3.25.0"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }
