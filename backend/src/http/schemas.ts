@@ -3,8 +3,9 @@ import { z } from "zod";
 
 const walletSchema = z
   .string()
-  .refine((value) => isAddress(value) && value !== ZeroAddress, "not a wallet address")
-  .transform((value) => getAddress(value));
+  .refine((value) => isAddress(value), "not a wallet address")
+  .transform((value) => getAddress(value))
+  .refine((value) => value !== ZeroAddress, "not a wallet address");
 
 export const walletParamsSchema = z.strictObject({ wallet: walletSchema });
 

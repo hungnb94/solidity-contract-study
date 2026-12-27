@@ -67,6 +67,7 @@ describe("POST /investors", () => {
     for (const body of [
       { wallet: "0x1234", country: 704 },
       { wallet: ZeroAddress, country: 704 },
+      { wallet: ZeroAddress.slice(2), country: 704 },
       { wallet, country: 0 },
       { wallet, country: 1000 },
       { wallet, country: "704" },
