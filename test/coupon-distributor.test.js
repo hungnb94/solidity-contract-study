@@ -103,9 +103,16 @@ describe("CouponDistributor", () => {
   });
 
   it("pays a revoked wallet only after its KYC is granted again", async () => {
-    const { distributor, usd, claimIssuer, owner, bob, bobClaim, approve } =
+    const { distributor, usd, claimIssuer, identityRegistry, owner, agent, bob, bobClaim, approve } =
       await load(declared);
-    await revokeClaim({ claimIssuer, owner, signature: bobClaim.signature });
+    await revokeClaim({
+      claimIssuer,
+      identityRegistry,
+      owner,
+      agent,
+      wallet: bob.address,
+      signature: bobClaim.signature,
+    });
 
     await expect(distributor.connect(bob).claim(0))
       .to.be.revertedWithCustomError(distributor, "WalletNotVerified")
@@ -116,6 +123,41 @@ describe("CouponDistributor", () => {
     await distributor.connect(bob).claim(0);
 
     expect(await usd.balanceOf(bob.address)).to.equal(40n * PER_BOND);
+  });
+
+  // The revocation list is keyed by the signature bytes, and ecrecover accepts v as 0/1 too.
+  const reencode = (signature) =>
+    signature.slice(0, -2) + (signature.endsWith("1b") ? "00" : "01");
+
+  it("keeps a revoked wallet unverified when it adds its claim re-encoded", async () => {
+    const context = await load(declared);
+    const { distributor, token, claimIssuer, identityRegistry, owner, agent } = context;
+    const { alice, bob, bobClaim } = context;
+    const issuer = await claimIssuer.getAddress();
+    const claimId = ethers.keccak256(
+      ethers.AbiCoder.defaultAbiCoder().encode(["address", "uint256"], [issuer, 1n]),
+    );
+    const [, , , , data] = await bobClaim.identity.getClaim(claimId);
+    await revokeClaim({
+      claimIssuer,
+      identityRegistry,
+      owner,
+      agent,
+      wallet: bob.address,
+      signature: bobClaim.signature,
+    });
+
+    await bobClaim.identity
+      .connect(bob)
+      .addClaim(1n, 1, issuer, reencode(bobClaim.signature), data, "");
+
+    expect(await identityRegistry.isVerified(bob.address)).to.equal(false);
+    await expect(token.connect(alice).transfer(bob.address, 1n)).to.be.revertedWith(
+      "Transfer not possible",
+    );
+    await expect(distributor.connect(bob).claim(0))
+      .to.be.revertedWithCustomError(distributor, "WalletNotVerified")
+      .withArgs(bob.address);
   });
 
   it("T9: rejects the current block and future blocks", async () => {

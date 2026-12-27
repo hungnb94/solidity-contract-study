@@ -95,6 +95,11 @@ export class InvestorService {
         const call = await claimIssuer.revokeClaimBySignature.populateTransaction(claim.signature);
         transaction = await this.#send(this.#signers.owner, "revoke-claim", call);
       }
+      if (await identityRegistry.contains(wallet)) {
+        const call = await identityRegistry.deleteIdentity.populateTransaction(wallet);
+        const removal = await this.#send(this.#signers.agent, "delete-identity", call);
+        transaction ??= removal;
+      }
       this.#investors.markRevoked(claim.signature);
       const verified: boolean = await identityRegistry.isVerified(wallet);
       return { wallet, verified, transaction };

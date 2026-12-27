@@ -16,7 +16,7 @@ const STOP_TIMEOUT_MS = 10_000;
 
 export const ARTIFACTS_DIR = join(ROOT, "artifacts");
 
-export const ACCOUNTS = { owner: 0, agent: 1, claimSigner: 2, alice: 3, bob: 4, carol: 5 };
+export const ACCOUNTS = { owner: 0, agent: 1, claimSigner: 2, alice: 3, bob: 4, carol: 5, dave: 6 };
 
 export type TestChain = Awaited<ReturnType<typeof startChain>>;
 

@@ -138,6 +138,8 @@ Backend **không bao giờ** giữ khóa của nhà đầu tư. API chỉ trả 
 4. Agent gọi `IdentityRegistry.registerIdentity(wallet, identity, country)`.
 5. `isVerified(wallet)` trả về `true`.
 
+**Thu hồi** gồm hai giao dịch: owner gọi `ClaimIssuer.revokeClaimBySignature`, rồi agent gọi `IdentityRegistry.deleteIdentity(wallet)`. Giao dịch đầu chưa đủ: `ClaimIssuer` ghi danh sách thu hồi theo đúng bytes của chữ ký, trong khi cùng một chữ ký còn cách viết khác (`v` là 0/1 thay vì 27/28). Nhà đầu tư giữ khóa identity của mình nên có thể thêm lại claim bằng cách viết đó. Khi ví không còn trong registry, `isVerified` vẫn là `false` cho đến khi được duyệt lại. Nếu bị ngắt giữa hai giao dịch, gọi thu hồi lần nữa.
+
 **Quyền riêng tư:** `data` chỉ chứa mã tham chiếu ngẫu nhiên. Không đưa tên, số giấy tờ hay hash của chúng lên chain, vì hash của dữ liệu dễ đoán có thể bị dò ngược.
 
 ### `BondSale`
@@ -171,7 +173,7 @@ Thêm `reassignClaim(couponId, lostWallet, newWallet)`. Khi một ví bị mất
 | `GET /bond` | Tên, tổng cung, trạng thái |
 | `POST /investors` | Tạo hồ sơ và ONCHAINID |
 | `POST /investors/:wallet/kyc/approve` | Ký claim, đăng ký, trả calldata `addClaim` cho nhà đầu tư |
-| `POST /investors/:wallet/kyc/revoke` | Thu hồi claim |
+| `POST /investors/:wallet/kyc/revoke` | Thu hồi claim và xóa ví khỏi `IdentityRegistry` |
 | `GET /holders` | Danh sách trái chủ từ indexer |
 | `POST /coupons` | Công bố kỳ lãi |
 | `GET /coupons/:id` | Đã nhận và chưa nhận |
@@ -293,6 +295,7 @@ Lưu ý rút ra:
 - **Kích thước `TREXFactory` là 23.495 byte**, sát giới hạn 24.576. Giữ optimizer bật.
 - **Gas:** deploy `TREXFactory` khoảng 5,2 triệu, `deployTREXSuite` khoảng 3,8 triệu. Chuẩn bị đủ Sepolia ETH từ faucet.
 - **Token mới tạo ở trạng thái pause.** Agent phải gọi `unpause()` thì mới chuyển được.
+- **Thu hồi claim không đủ để chặn một ví.** `ClaimIssuer` khóa theo bytes của chữ ký và chấp nhận nhiều cách viết của cùng một chữ ký, nên phải xóa cả ví khỏi `IdentityRegistry`.
 - **KYC chỉ kiểm tra bên nhận.** Ví bị thu hồi KYC vẫn gửi đi được; muốn chặn cả chiều gửi thì dùng `setAddressFrozen`.
 
 Rủi ro còn lại:

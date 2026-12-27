@@ -65,7 +65,14 @@ describe("ERC-3643 bond token", () => {
     const { signature } = await approve(bob);
     await token.connect(agent).mint(alice.address, 100n);
 
-    await revokeClaim({ claimIssuer, owner, signature });
+    await revokeClaim({
+      claimIssuer,
+      identityRegistry,
+      owner,
+      agent,
+      wallet: bob.address,
+      signature,
+    });
 
     expect(await identityRegistry.isVerified(bob.address)).to.equal(false);
     await expect(token.connect(alice).transfer(bob.address, 1n)).to.be.revertedWith(
@@ -79,7 +86,14 @@ describe("ERC-3643 bond token", () => {
     await approve(alice);
     const first = await approve(bob);
     await token.connect(agent).mint(alice.address, 100n);
-    await revokeClaim({ claimIssuer, owner, signature: first.signature });
+    await revokeClaim({
+      claimIssuer,
+      identityRegistry,
+      owner,
+      agent,
+      wallet: bob.address,
+      signature: first.signature,
+    });
 
     const second = await approve(bob);
 
@@ -87,5 +101,22 @@ describe("ERC-3643 bond token", () => {
     expect(await identityRegistry.isVerified(bob.address)).to.equal(true);
     await token.connect(alice).transfer(bob.address, 1n);
     expect(await token.balanceOf(bob.address)).to.equal(1n);
+  });
+
+  it("finishes a revocation that stopped after the claim was revoked", async () => {
+    const { identityRegistry, claimIssuer, owner, agent, bob, approve } = await load();
+    const { signature } = await approve(bob);
+    await claimIssuer.connect(owner).revokeClaimBySignature(signature);
+
+    await revokeClaim({
+      claimIssuer,
+      identityRegistry,
+      owner,
+      agent,
+      wallet: bob.address,
+      signature,
+    });
+
+    expect(await identityRegistry.contains(bob.address)).to.equal(false);
   });
 });

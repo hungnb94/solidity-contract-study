@@ -55,6 +55,18 @@ export async function approveInvestor({
   return { identity, signature };
 }
 
-export async function revokeClaim({ claimIssuer, owner, signature }) {
-  await send(claimIssuer.connect(owner).revokeClaimBySignature(signature));
+export async function revokeClaim({
+  claimIssuer,
+  identityRegistry,
+  owner,
+  agent,
+  wallet,
+  signature,
+}) {
+  if (!(await claimIssuer.isClaimRevoked(signature))) {
+    await send(claimIssuer.connect(owner).revokeClaimBySignature(signature));
+  }
+  if (await identityRegistry.contains(wallet)) {
+    await send(identityRegistry.connect(agent).deleteIdentity(wallet));
+  }
 }
