@@ -90,11 +90,11 @@ describe("BalanceHistoryModule", () => {
     const module = history.connect(stranger);
 
     for (const write of [
-      module.moduleTransferAction(alice.address, bob.address, 1n),
-      module.moduleMintAction(alice.address, 1n),
-      module.moduleBurnAction(alice.address, 1n),
+      () => module.moduleTransferAction(alice.address, bob.address, 1n),
+      () => module.moduleMintAction(alice.address, 1n),
+      () => module.moduleBurnAction(alice.address, 1n),
     ]) {
-      await expect(write).to.be.revertedWith("only bound compliance can call");
+      await expect(write()).to.be.revertedWith("only bound compliance can call");
     }
   });
 
