@@ -13,8 +13,6 @@ export async function createIdentity({ ethers, idFactory, owner, wallet }) {
   return ethers.getContractAt("Identity", identityAddress);
 }
 
-// The data must be fresh on every call: signatures are deterministic, so reused data
-// would reproduce a signature that may already be revoked.
 export async function signKycClaim({ ethers, claimSigner, identityAddress }) {
   const data = ethers.hexlify(ethers.randomBytes(32));
   const digest = ethers.keccak256(

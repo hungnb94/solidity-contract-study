@@ -9,7 +9,7 @@ import { startLocalChain } from "./lib/local-chain.js";
 
 const DOCS_DIR = fileURLToPath(new URL("../docs", import.meta.url));
 const TRACE_FILE = join(DOCS_DIR, "debug-case-trace.json");
-const GAS_LIMIT = 1_000_000;
+const FAILING_GAS_LIMIT = 1_000_000;
 const CONTRACT_NAMES = {
   token: "Token",
   identityRegistry: "IdentityRegistry",
@@ -33,9 +33,7 @@ async function traceFailedTransfer(chain) {
   await approveInvestor({ ethers, ...contracts, owner, agent, claimSigner, investor: alice });
   await (await token.connect(agent).mint(alice.address, 100n)).wait();
 
-  // A manual gas limit puts the failing transaction on chain instead of stopping at
-  // gas estimation.
-  const sent = await token.connect(alice).transfer(bob.address, 40n, { gasLimit: GAS_LIMIT });
+  const sent = await token.connect(alice).transfer(bob.address, 40n, { gasLimit: FAILING_GAS_LIMIT });
   await sent.wait().catch(() => {});
   const receipt = await ethers.provider.getTransactionReceipt(sent.hash);
   if (receipt.status !== 0) throw new Error(`Expected ${sent.hash} to fail`);

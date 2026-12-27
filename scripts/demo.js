@@ -88,7 +88,6 @@ function parseLog(line) {
   }
 }
 
-// Only ever signals the process started above.
 async function stopBackend() {
   const child = backend?.child;
   backend = undefined;
@@ -200,8 +199,6 @@ async function run() {
   });
 
   await step(2, "A sends 40 bonds to B, who has no KYC", async () => {
-    // A manual gas limit puts the failing transaction on chain instead of
-    // stopping at gas estimation.
     const sent = await token
       .connect(alice)
       .transfer(bob.address, 40n, { gasLimit: FAILING_GAS_LIMIT });

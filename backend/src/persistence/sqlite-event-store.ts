@@ -4,8 +4,7 @@ import type { BlockRef, ChainEvent } from "../indexer/log-source.js";
 import { inTransaction } from "./database.js";
 
 const MAX_SQL_INTEGER = 2n ** 63n - 1n;
-// The arguments that the views add up as SQL integers.
-const SUMMED_ARGS = ["value", "units"];
+const ARGS_SUMMED_BY_VIEWS = ["value", "units"];
 
 export interface Holder {
   wallet: string;
@@ -115,7 +114,7 @@ export class SqliteEventStore {
 }
 
 function assertFitsSql({ name, args }: ChainEvent): void {
-  for (const argument of SUMMED_ARGS) {
+  for (const argument of ARGS_SUMMED_BY_VIEWS) {
     if (argument in args && BigInt(args[argument]) > MAX_SQL_INTEGER) {
       throw new Error(`The ${argument} of ${name} does not fit in the database`);
     }
