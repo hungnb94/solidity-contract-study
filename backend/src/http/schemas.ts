@@ -19,3 +19,11 @@ export const transactionParamsSchema = z.strictObject({
     .regex(/^0x[0-9a-fA-F]{64}$/, "not a transaction hash")
     .transform((value) => value.toLowerCase()),
 });
+
+export const declareCouponSchema = z.strictObject({
+  recordBlock: z.number().int().nonnegative(),
+  amountPerBond: z
+    .string()
+    .regex(/^[1-9]\d{0,29}$/, "not a positive integer string")
+    .transform((value) => BigInt(value)),
+});

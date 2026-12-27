@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { JsonRpcProvider, Wallet } from "ethers";
 
 import { BondService } from "./application/bond-service.js";
+import { CouponService } from "./application/coupon-service.js";
 import { HolderService } from "./application/holder-service.js";
 import { InvestorService } from "./application/investor-service.js";
 import { TransactionService } from "./application/transaction-service.js";
@@ -93,6 +94,7 @@ export async function createRuntime(
 
     const services = {
       bond: new BondService(contracts, chainId),
+      coupons: new CouponService({ provider, contracts, signers, txSender }),
       holders: new HolderService(store, contracts, logger),
       investors: new InvestorService({
         contracts,
