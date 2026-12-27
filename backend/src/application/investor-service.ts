@@ -1,10 +1,10 @@
 import { ZeroAddress } from "ethers";
 
 import type { Contracts } from "../chain/contracts.js";
+import type { Signers } from "../chain/signers.js";
 import type { MinedTransaction, TxSender } from "../chain/tx-sender.js";
 import { KeyedQueue } from "../keyed-queue.js";
 import type { InvestorRepository } from "../persistence/investor-repository.js";
-import type { Signers } from "../runtime.js";
 
 export interface InvestorServiceOptions {
   contracts: Contracts;

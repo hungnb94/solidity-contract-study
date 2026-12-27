@@ -11,6 +11,7 @@ import { loadAbis } from "./chain/artifacts.js";
 import { createContracts } from "./chain/contracts.js";
 import { type Deployment, readDeployment } from "./chain/deployment.js";
 import { RevertDecoder } from "./chain/revert-decoder.js";
+import type { Signers } from "./chain/signers.js";
 import { TxSender } from "./chain/tx-sender.js";
 import { type Config, ConfigError, loadConfig, readRpcUrl } from "./config.js";
 import { createApp } from "./http/app.js";
@@ -111,9 +112,11 @@ export async function createRuntime(
   }
 }
 
-export type Signers = ReturnType<typeof createSigners>;
-
-function createSigners(config: Config, deployment: Deployment, provider: JsonRpcProvider) {
+function createSigners(
+  config: Config,
+  deployment: Deployment,
+  provider: JsonRpcProvider,
+): Signers {
   const signer = (variable: string, key: string, role: "owner" | "agent" | "claimSigner") => {
     const wallet = new Wallet(key, provider);
     if (wallet.address !== deployment.roles[role]) {
