@@ -8,8 +8,6 @@ Bài tập lớn: phát hành trái phiếu doanh nghiệp dưới dạng token.
 
 **Trạng thái (27/12/2026):** phần chạy trên mạng local đã xong và đã kiểm tra: 48 test contract, 76 test backend, typecheck và demo 8 bước đều qua; demo cũng chạy được từ một bản clone sạch. Phần Sepolia và Tenderly **chưa chạy**, nên Ngày 5 và Ngày 9 chưa được đánh dấu.
 
-`PiggyBank.sol`, `scripts/check.js` và `scripts/deploy.js` là bài luyện tập, giữ lại để tham khảo.
-
 **Việc tiếp theo:** deploy, nâng cấp và verify trên [Sepolia](#sepolia-chưa-chạy), rồi phân tích một giao dịch lỗi trên Tenderly. Hai việc này cần ví thử nghiệm và tài khoản của bạn.
 
 ### Tuần 1: smart contract
