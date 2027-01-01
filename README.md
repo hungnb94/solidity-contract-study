@@ -1,238 +1,238 @@
-# Token hóa trái phiếu theo ERC-3643
+# Bond tokenization with ERC-3643
 
-Bài tập lớn: phát hành trái phiếu doanh nghiệp dưới dạng token. Chỉ nhà đầu tư đã KYC mới được nắm giữ, và tiền lãi được trả theo số dư tại ngày chốt.
+Capstone assignment: issue corporate bonds as tokens. Only investors who have passed KYC can hold them, and interest is paid on the balance at the record date.
 
-> **Khi quay lại dự án:** đọc [Tiến độ](#1-tiến-độ), rồi [Quyết định đã chốt](#4-quyết-định-đã-chốt). Xong việc nào thì đánh dấu việc đó.
+> **When you come back to this project:** read [Progress](#1-progress), then [Settled decisions](#4-settled-decisions). Tick off each task as you finish it.
 
-## 1. Tiến độ
+## 1. Progress
 
-**Trạng thái (27/12/2026):** phần chạy trên mạng local đã xong và đã kiểm tra: 48 test contract, 76 test backend, typecheck và demo 8 bước đều qua; demo cũng chạy được từ một bản clone sạch. Phần Sepolia và Tenderly **chưa chạy**, nên Ngày 5 và Ngày 9 chưa được đánh dấu.
+**Status (27 December 2026):** the part that runs on the local network is done and checked: 48 contract tests, 76 backend tests, the typecheck and the 8-step demo all pass; the demo also runs from a clean clone. The Sepolia and Tenderly parts **have not been run**, so Day 5 and Day 9 are not ticked.
 
-**Việc tiếp theo:** deploy, nâng cấp và verify trên [Sepolia](#sepolia-chưa-chạy), rồi phân tích một giao dịch lỗi trên Tenderly. Hai việc này cần ví thử nghiệm và tài khoản của bạn.
+**Next:** deploy, upgrade and verify on [Sepolia](#sepolia-not-run-yet), then analyze a failed transaction on Tenderly. Both need your own test wallet and accounts.
 
-### Tuần 1: smart contract
+### Week 1: smart contracts
 
-- [x] **Ngày 1: nền dự án.** Cài thư viện, sửa `hardhat.config.js` theo [mục 7](#7-cài-đặt-và-chạy), viết `MockUSD` (ERC-20, 6 số thập phân) và test.
-  - *Xong khi:* `npx hardhat build` và `npx hardhat test` chạy qua.
-  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
-- [x] **Ngày 2: ERC-3643.** Viết hàm deploy bộ T-REX và hàm cấp KYC, dùng chung cho test và script.
-  - *Xong khi:* test T1, T2, T3 qua.
-  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
-- [x] **Ngày 3: `BalanceHistoryModule`.** Lưu lịch sử số dư theo block.
-  - *Xong khi:* test T4, T5 qua.
-  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
-- [x] **Ngày 4: `BondSale` và `CouponDistributor` V1.** Mua trái phiếu, công bố kỳ lãi, nhận lãi.
-  - *Xong khi:* test T6 đến T9 qua.
-  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
-- [ ] **Ngày 5: proxy và testnet.** Viết `CouponDistributorV2`, test nâng cấp, deploy và verify trên Sepolia.
-  - *Xong khi:* test T10, T11 qua, địa chỉ contract đã lưu trong `deployments/sepolia.json`.
-  - *Hiện trạng:* Phần local (V2, test T10, T11, script deploy và nâng cấp) đã kiểm tra; script verify đã viết nhưng chưa chạy. Deploy và verify trên Sepolia **chưa chạy**, chưa có `deployments/sepolia.json`.
+- [x] **Day 1: project foundation.** Install the libraries, edit `hardhat.config.js` as described in [section 7](#7-setup-and-running), write `MockUSD` (ERC-20, 6 decimals) and its tests.
+  - *Done when:* `npx hardhat build` and `npx hardhat test` pass.
+  - *Current state:* Done, checked on the local network.
+- [x] **Day 2: ERC-3643.** Write the function that deploys the T-REX suite and the one that grants KYC, shared by tests and scripts.
+  - *Done when:* tests T1, T2 and T3 pass.
+  - *Current state:* Done, checked on the local network.
+- [x] **Day 3: `BalanceHistoryModule`.** Store the balance history by block.
+  - *Done when:* tests T4 and T5 pass.
+  - *Current state:* Done, checked on the local network.
+- [x] **Day 4: `BondSale` and `CouponDistributor` V1.** Buy bonds, declare a coupon, claim interest.
+  - *Done when:* tests T6 to T9 pass.
+  - *Current state:* Done, checked on the local network.
+- [ ] **Day 5: proxy and testnet.** Write `CouponDistributorV2`, test the upgrade, deploy and verify on Sepolia.
+  - *Done when:* tests T10 and T11 pass and the contract addresses are saved in `deployments/sepolia.json`.
+  - *Current state:* The local part (V2, tests T10 and T11, the deploy and upgrade scripts) is checked; the verify script is written but has not been run. Deploying and verifying on Sepolia **has not been run**, and `deployments/sepolia.json` does not exist yet.
 
-### Tuần 2: tích hợp NodeJS
+### Week 2: NodeJS integration
 
-- [x] **Ngày 6: khung backend.** TypeScript, Express, SQLite, kết nối EtherJs, đọc thông tin token và số dư.
-  - *Xong khi:* `GET /bond` trả đúng dữ liệu on-chain.
-  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
-- [x] **Ngày 7: ghi dữ liệu on-chain.** API duyệt/thu hồi KYC, công bố lãi; theo dõi trạng thái giao dịch.
-  - *Xong khi:* duyệt KYC qua API, sau đó `isVerified` trả về `true`.
-  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
-- [x] **Ngày 8: indexer.** Đọc event, lưu database, dựng danh sách trái chủ.
-  - *Xong khi:* tắt indexer, tạo giao dịch, bật lại thì số dư trong database vẫn khớp on-chain.
-  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
-- [ ] **Ngày 9: debug.** Giải mã lỗi revert, phân tích một giao dịch thất bại trên Tenderly.
-  - *Xong khi:* có `docs/debug-case.md` ghi nguyên nhân, trace và cách sửa.
-  - *Hiện trạng:* Phần local đã có: giải mã revert và [`docs/debug-case.md`](docs/debug-case.md) với trace thật từ Hardhat. Phân tích trên Tenderly **chưa chạy**.
-- [x] **Ngày 10: demo.** Viết script chạy hết [kịch bản demo](#9-kịch-bản-demo), hoàn thiện tài liệu.
-  - *Xong khi:* người khác clone repo và chạy được demo chỉ nhờ README.
-  - *Hiện trạng:* Xong, đã kiểm tra trên mạng local.
+- [x] **Day 6: backend skeleton.** TypeScript, Express, SQLite, an EtherJs connection, reading token information and balances.
+  - *Done when:* `GET /bond` returns the correct on-chain data.
+  - *Current state:* Done, checked on the local network.
+- [x] **Day 7: writing on-chain data.** APIs to approve/revoke KYC and declare coupons; transaction status tracking.
+  - *Done when:* KYC is approved through the API and `isVerified` then returns `true`.
+  - *Current state:* Done, checked on the local network.
+- [x] **Day 8: indexer.** Read events, store them in the database, build the list of bondholders.
+  - *Done when:* after stopping the indexer, making transactions and starting it again, the balances in the database still match the chain.
+  - *Current state:* Done, checked on the local network.
+- [ ] **Day 9: debugging.** Decode revert errors, analyze a failed transaction on Tenderly.
+  - *Done when:* `docs/debug-case.md` records the cause, the trace and the fix.
+  - *Current state:* The local part exists: revert decoding and [`docs/debug-case.md`](docs/debug-case.md) with a real trace from Hardhat. The Tenderly analysis **has not been run**.
+- [x] **Day 10: demo.** Write a script that runs the whole [demo scenario](#9-demo-scenario), finish the documentation.
+  - *Done when:* someone else can clone the repo and run the demo using only the README.
+  - *Current state:* Done, checked on the local network.
 
-**Nếu thiếu thời gian**, cắt theo thứ tự: giao diện web (vốn đã ngoài phạm vi), `BondSale` (thay bằng agent mint trực tiếp), API công bố lãi (thay bằng script). Không cắt test, proxy và indexer.
+**If time runs short**, cut in this order: the web UI (already out of scope), `BondSale` (have the agent mint directly instead), the coupon declaration API (use a script instead). Do not cut the tests, the proxy or the indexer.
 
-## 2. Mục tiêu
+## 2. Goals
 
-| Yêu cầu của công ty | Phần đáp ứng |
+| Company requirement | How it is met |
 |---|---|
-| Ít nhất 2 ngôn ngữ | Solidity, TypeScript |
-| Ít nhất 2 nền tảng | EVM blockchain, NodeJS backend |
-| Viết và deploy contract có proxy | `CouponDistributor` (UUPS), nâng cấp V1 lên V2 |
-| Hiểu ERC-20 và ERC-3643 | `MockUSD` và token trái phiếu |
-| Gọi hàm, cập nhật dữ liệu on-chain | API KYC và trả lãi |
-| Debug, hiểu event on-chain | Indexer, giải mã revert, Tenderly |
+| At least 2 languages | Solidity, TypeScript |
+| At least 2 platforms | EVM blockchain, NodeJS backend |
+| Write and deploy a contract with a proxy | `CouponDistributor` (UUPS), upgraded from V1 to V2 |
+| Understand ERC-20 and ERC-3643 | `MockUSD` and the bond token |
+| Call functions, update on-chain data | KYC and coupon payment APIs |
+| Debug, understand on-chain events | Indexer, revert decoding, Tenderly |
 
-**Ngoài phạm vi:** giao diện web, KYC thật, tiền thật, mainnet, sàn giao dịch thứ cấp.
+**Out of scope:** web UI, real KYC, real money, mainnet, a secondary market exchange.
 
-**Mở rộng nếu còn thời gian:** hoàn gốc khi đáo hạn, giới hạn số dư (`MaxBalanceModule`), chặn quốc gia (`CountryRestrictModule`), ứng dụng web/mobile.
+**Extensions if time allows:** principal repayment at maturity, balance limits (`MaxBalanceModule`), country restrictions (`CountryRestrictModule`), a web/mobile app.
 
-## 3. Kiến trúc
+## 3. Architecture
 
 ```text
-  Nhà đầu tư (ví riêng)           Tổ chức phát hành
+  Investor (own wallet)           Issuer
           |                               |
           |                        Backend NodeJS -------- SQLite
           |                        API + indexer
           |                               |
-          | mua, chuyển, nhận lãi         | KYC, công bố lãi, đọc event
+          | buy, transfer, claim          | KYC, declare coupon, read events
           v                               v
   +---------------------- EVM (Sepolia) -----------------------+
   |  BondSale ------- mint -----> Token ERC-3643               |
   |     |                          |         |                 |
-  |     | thu tiền                 |         | hỏi KYC         |
+  |     | payment                  |         | ask KYC         |
   |     v                          |         v                 |
   |  MockUSD                       |   IdentityRegistry        |
   |     ^                          |         |                 |
-  |     | trả lãi                  |         v                 |
+  |     | coupons                  |         v                 |
   |     |                          |   ONCHAINID + ClaimIssuer |
   |     |                          v                           |
   |     |                   ModularCompliance                  |
-  |     |                          | báo mọi thay đổi số dư    |
+  |     |                          | every balance change      |
   |     |                          v                           |
   |  CouponDistributor ---> BalanceHistoryModule               |
-  |  (proxy UUPS)     hỏi số dư tại block chốt                 |
+  |  (UUPS proxy)     balance at record block                  |
   +------------------------------------------------------------+
 ```
 
-### Contract
+### Contracts
 
-| Contract | Nguồn | Nhiệm vụ |
+| Contract | Source | Responsibility |
 |---|---|---|
-| Bộ T-REX (Token, registry, compliance) | Thư viện | Token trái phiếu ERC-3643 |
-| ONCHAINID (Identity, ClaimIssuer, IdFactory) | Thư viện | Định danh và chứng nhận KYC |
-| `MockUSD` | Tự viết | Tiền thanh toán giả lập, ERC-20 |
-| `BalanceHistoryModule` | Tự viết | Module compliance lưu số dư theo block |
-| `BondSale` | Tự viết | Thu mUSD và mint trái phiếu trong cùng một giao dịch |
-| `CouponDistributor` | Tự viết | Công bố kỳ lãi, cho trái chủ nhận lãi |
+| T-REX suite (Token, registries, compliance) | Library | The ERC-3643 bond token |
+| ONCHAINID (Identity, ClaimIssuer, IdFactory) | Library | Identity and KYC claims |
+| `MockUSD` | Own code | Simulated payment currency, ERC-20 |
+| `BalanceHistoryModule` | Own code | Compliance module that stores balances by block |
+| `BondSale` | Own code | Collects mUSD and mints bonds in the same transaction |
+| `CouponDistributor` | Own code | Declares coupons and lets bondholders claim interest |
 
-### Vai trò và khóa
+### Roles and keys
 
-| Vai trò | Quyền | Người giữ khóa |
+| Role | Permissions | Key holder |
 |---|---|---|
-| Owner | Deploy, nâng cấp, tạo ONCHAINID, công bố lãi, thu hồi claim | Backend |
-| Agent | Đăng ký nhà đầu tư, mint, đóng băng, khôi phục ví | Backend; `BondSale` cũng cần quyền này trên Token |
-| Claim signer | Ký chứng nhận KYC | Backend |
-| Nhà đầu tư | Thêm claim, mua, chuyển, nhận lãi | Chính nhà đầu tư |
+| Owner | Deploy, upgrade, create ONCHAINIDs, declare coupons, revoke claims | Backend |
+| Agent | Register investors, mint, freeze, recover wallets | Backend; `BondSale` also needs this role on the Token |
+| Claim signer | Sign KYC claims | Backend |
+| Investor | Add claims, buy, transfer, claim interest | The investor |
 
-Backend **không bao giờ** giữ khóa của nhà đầu tư. API chỉ trả về calldata để họ tự ký. Trong demo, script đóng vai nhà đầu tư với ví thử nghiệm.
+The backend **never** holds investors' keys. The API only returns calldata for them to sign themselves. In the demo, the script plays the investors using test wallets.
 
-## 4. Quyết định đã chốt
+## 4. Settled decisions
 
-| Quyết định | Lý do |
+| Decision | Reason |
 |---|---|
-| Dùng T-REX 4.1.6, không tự viết ERC-3643 | Chuẩn lớn, tự viết dễ sai và không kịp |
-| OpenZeppelin **4.9.6**, không dùng v5 | T-REX 4.1.6 được viết cho OpenZeppelin v4 |
-| Hai compiler: 0.8.17 và 0.8.28 | T-REX khóa cứng ở 0.8.17, `PiggyBank` cần 0.8.28 |
-| Trái phiếu có 0 số thập phân | Không chia lẻ, tiền lãi là phép nhân nguyên, không có sai số làm tròn |
-| Lịch sử số dư nằm trong module compliance | Token T-REX không có snapshot; module được gọi khi mint, burn và chuyển nên không phải sửa token |
-| Nhà đầu tư tự nhận lãi (pull) | Không phải lặp qua mọi trái chủ, một ví lỗi không chặn người khác |
-| Chỉ `CouponDistributor` tự nâng cấp bằng UUPS | Đủ để học proxy; T-REX đã có cơ chế proxy riêng |
-| SQLite | Không cần cài server, có transaction cho indexer |
+| Use T-REX 4.1.6 instead of writing our own ERC-3643 | The standard is large; our own version would be error-prone and would not be finished in time |
+| OpenZeppelin **4.9.6**, not v5 | T-REX 4.1.6 is written for OpenZeppelin v4 |
+| Two compilers: 0.8.17 and 0.8.28 | T-REX is locked to 0.8.17; 0.8.28 is left over from `PiggyBank`, which has been removed |
+| The bond has 0 decimals | Bonds are not split, interest is an integer multiplication, and there is no rounding error |
+| Balance history lives in a compliance module | The T-REX token has no snapshots; the module is called on mint, burn and transfer, so the token does not need changing |
+| Investors claim interest themselves (pull) | No loop over every bondholder, and one failing wallet does not block the others |
+| Only `CouponDistributor` has its own UUPS upgrade | Enough to learn proxies; T-REX already has its own proxy mechanism |
+| SQLite | No server to install, and it has transactions for the indexer |
 
-## 5. Thiết kế chi tiết
+## 5. Detailed design
 
 ### KYC
 
-1. Owner tạo ONCHAINID cho nhà đầu tư bằng `IdFactory.createIdentity`.
-2. Claim signer ký `keccak256(abi.encode(identity, topic, data))` bằng `signMessage`.
-3. Nhà đầu tư gọi `identity.addClaim(...)` từ ví của mình.
-4. Agent gọi `IdentityRegistry.registerIdentity(wallet, identity, country)`.
-5. `isVerified(wallet)` trả về `true`.
+1. The owner creates an ONCHAINID for the investor with `IdFactory.createIdentity`.
+2. The claim signer signs `keccak256(abi.encode(identity, topic, data))` with `signMessage`.
+3. The investor calls `identity.addClaim(...)` from their own wallet.
+4. The agent calls `IdentityRegistry.registerIdentity(wallet, identity, country)`.
+5. `isVerified(wallet)` returns `true`.
 
-**Thu hồi** gồm hai giao dịch: owner gọi `ClaimIssuer.revokeClaimBySignature`, rồi agent gọi `IdentityRegistry.deleteIdentity(wallet)`. Giao dịch đầu chưa đủ: `ClaimIssuer` ghi danh sách thu hồi theo đúng bytes của chữ ký, trong khi cùng một chữ ký còn cách viết khác (`v` là 0/1 thay vì 27/28). Nhà đầu tư giữ khóa identity của mình nên có thể thêm lại claim bằng cách viết đó. Khi ví không còn trong registry, `isVerified` vẫn là `false` cho đến khi được duyệt lại. Nếu bị ngắt giữa hai giao dịch, gọi thu hồi lần nữa.
+**Revocation** takes two transactions: the owner calls `ClaimIssuer.revokeClaimBySignature`, then the agent calls `IdentityRegistry.deleteIdentity(wallet)`. The first one is not enough: `ClaimIssuer` records revocations by the exact bytes of the signature, while the same signature can also be written another way (`v` as 0/1 instead of 27/28). Investors hold the key to their own identity, so they could add the claim again in that other form. Once the wallet is no longer in the registry, `isVerified` stays `false` until it is approved again. If the process is interrupted between the two transactions, call revoke again.
 
-**Quyền riêng tư:** `data` chỉ chứa mã tham chiếu ngẫu nhiên. Không đưa tên, số giấy tờ hay hash của chúng lên chain, vì hash của dữ liệu dễ đoán có thể bị dò ngược.
+**Privacy:** `data` contains only a random reference code. Do not put names, ID document numbers or hashes of them on-chain, because the hash of guessable data can be reversed by brute force.
 
 ### `BondSale`
 
-- `buy(quantity)`: kiểm tra giới hạn phát hành, chuyển `quantity * price` mUSD vào ví phát hành, rồi gọi `token.mint(msg.sender, quantity)`.
-- Token tự từ chối người mua chưa KYC, khi đó cả giao dịch revert và tiền không bị trừ.
+- `buy(quantity)`: checks the issuance limit, transfers `quantity * price` mUSD to the issuer's wallet, then calls `token.mint(msg.sender, quantity)`.
+- The token itself rejects buyers without KYC; the whole transaction then reverts and no money is taken.
 
 ### `BalanceHistoryModule`
 
-- Kế thừa `AbstractModule`, dùng thư viện `Checkpoints` của OpenZeppelin.
-- `balanceOfAt(compliance, account, blockNumber)` và `totalSupplyAt(compliance, blockNumber)`.
-- Phải gắn **trước lần mint đầu tiên**. `canComplianceBind` trả về `false` nếu `totalSupply > 0`.
-- Không gỡ module hoặc đổi compliance sau khi phát hành, nếu không lịch sử sẽ thiếu.
+- Inherits `AbstractModule` and uses OpenZeppelin's `Checkpoints` library.
+- `balanceOfAt(compliance, account, blockNumber)` and `totalSupplyAt(compliance, blockNumber)`.
+- Must be attached **before the first mint**. `canComplianceBind` returns `false` if `totalSupply > 0`.
+- Do not remove the module or change the compliance contract after issuance, or the history will have gaps.
 
 ### `CouponDistributor` V1
 
-- `declareCoupon(recordBlock, amountPerBond)`: `recordBlock` phải nằm trong quá khứ; nạp đủ `totalSupplyAt * amountPerBond` ngay lúc công bố.
-- Mỗi `recordBlock` chỉ dùng cho **một** kỳ lãi (`RecordBlockAlreadyUsed`), nên gọi lại `POST /coupons` không nạp và trả lãi hai lần.
-- `claim(couponId)`: trả `balanceOfAt * amountPerBond`, mỗi ví một lần cho mỗi kỳ. Người nhận phải còn KYC hợp lệ; nếu KYC bị thu hồi, tiền nằm lại trong contract đến khi KYC được cấp lại.
-- Event: `CouponDeclared`, `CouponClaimed`. Dùng custom error.
-- Cập nhật trạng thái trước khi chuyển tiền để chống reentrancy.
+- `declareCoupon(recordBlock, amountPerBond)`: `recordBlock` must be in the past; the full `totalSupplyAt * amountPerBond` is funded at declaration.
+- Each `recordBlock` can be used for only **one** coupon (`RecordBlockAlreadyUsed`), so calling `POST /coupons` again does not fund and pay the interest twice.
+- `claim(couponId)`: pays `balanceOfAt * amountPerBond`, once per wallet per coupon. The recipient must still have valid KYC; if it has been revoked, the money stays in the contract until KYC is granted again.
+- Events: `CouponDeclared`, `CouponClaimed`. Uses custom errors.
+- State is updated before money is transferred, to prevent reentrancy.
 
 ### `CouponDistributor` V2
 
-Thêm `reassignClaim(couponId, lostWallet, newWallet)`. Khi một ví bị mất, `recoveryAddress` của T-REX chuyển trái phiếu sang ví mới, nhưng tiền lãi của các kỳ đã chốt vẫn thuộc ví cũ. V1 không xử lý được, đó là lý do thật để nâng cấp. Biến mới phải thêm vào cuối, không đổi thứ tự biến cũ.
+Adds `reassignClaim(couponId, lostWallet, newWallet)`. When a wallet is lost, T-REX's `recoveryAddress` moves the bonds to a new wallet, but interest from coupons whose record block has passed still belongs to the old one. V1 cannot handle this, which is the real reason for the upgrade. New variables must be added at the end, without reordering the existing ones.
 
 ### Backend
 
-| API | Việc thực hiện |
+| API | What it does |
 |---|---|
-| `GET /bond` | Tên, tổng cung, trạng thái |
-| `POST /investors` | Tạo hồ sơ và ONCHAINID |
-| `POST /investors/:wallet/kyc/approve` | Ký claim, đăng ký, trả calldata `addClaim` cho nhà đầu tư |
-| `POST /investors/:wallet/kyc/revoke` | Thu hồi claim và xóa ví khỏi `IdentityRegistry` |
-| `GET /holders` | Danh sách trái chủ từ indexer |
-| `POST /coupons` | Công bố kỳ lãi |
-| `GET /coupons/:id` | Đã nhận và chưa nhận |
-| `GET /transactions/:hash` | Trạng thái, lý do lỗi đã giải mã |
+| `GET /bond` | Name, total supply, status |
+| `POST /investors` | Creates a profile and an ONCHAINID |
+| `POST /investors/:wallet/kyc/approve` | Signs the claim, registers the wallet, returns `addClaim` calldata for the investor |
+| `POST /investors/:wallet/kyc/revoke` | Revokes the claim and removes the wallet from `IdentityRegistry` |
+| `GET /holders` | List of bondholders from the indexer |
+| `POST /coupons` | Declares a coupon |
+| `GET /coupons/:id` | Claimed and unclaimed |
+| `GET /transactions/:hash` | Status and the decoded failure reason |
 
-- **Giao dịch:** gửi tuần tự theo từng ví để không trùng nonce, lưu `PENDING`, `MINED` hoặc `FAILED`. Gọi `staticCall` trước để bắt lỗi khi chưa tốn gas.
-- **Trả lời 202:** giao dịch chưa vào block trong 60 giây, body có `hash` và `purpose`. Với `POST /coupons`, `purpose` là `approve-coupon-funding` nghĩa là kỳ lãi **chưa** được công bố: đợi giao dịch đó vào block rồi gọi lại.
-- **Bảo vệ API:** các API `POST` cần header `x-api-key`. Backend chỉ bind `127.0.0.1`.
-- **Đầu vào:** số tiền là chuỗi số nguyên theo đơn vị nhỏ nhất (5 mUSD là `"5000000"`); trường lạ bị từ chối.
+- **Transactions:** sent one at a time per wallet to avoid nonce clashes, and stored as `PENDING`, `MINED` or `FAILED`. `staticCall` runs first to catch errors before any gas is spent.
+- **202 responses:** the transaction was not included in a block within 60 seconds; the body has `hash` and `purpose`. For `POST /coupons`, a `purpose` of `approve-coupon-funding` means the coupon has **not** been declared: wait for that transaction to be included in a block, then call again.
+- **API protection:** the `POST` APIs require the `x-api-key` header. The backend binds only to `127.0.0.1`.
+- **Input:** amounts are integer strings in the smallest unit (5 mUSD is `"5000000"`); unknown fields are rejected.
 
 ### Indexer
 
-- Đọc bằng `getLogs` theo khoảng block, không chỉ dựa vào `contract.on`, vì event sẽ mất khi ngắt kết nối.
-- Lưu event và con trỏ block trong **cùng một** transaction database.
-- Khóa duy nhất `(tx_hash, log_index)` để đọc lại không bị trùng.
-- Chờ một số block xác nhận, lưu `block_hash`; nếu hash thay đổi (reorg) thì xóa và đọc lại từ block đó.
-- Kiểm tra chéo: tổng số dư trong database phải bằng `totalSupply()`.
+- Reads with `getLogs` over block ranges instead of relying only on `contract.on`, because events are lost when the connection drops.
+- Stores events and the block cursor in **the same** database transaction.
+- The unique key `(tx_hash, log_index)` prevents duplicates when blocks are read again.
+- Waits for a number of confirmation blocks and stores `block_hash`; if the hash changes (a reorg), it deletes and re-reads from that block.
+- Cross-check: the sum of balances in the database must equal `totalSupply()`.
 
-## 6. Test bắt buộc
+## 6. Required tests
 
-| Mã | Tình huống | Kết quả mong đợi |
+| ID | Scenario | Expected result |
 |---|---|---|
-| T1 | Mint cho ví đã KYC | Thành công |
-| T2 | Chuyển cho ví chưa KYC | Revert `Transfer not possible` |
-| T3 | Thu hồi claim rồi chuyển đến ví đó | `isVerified` là `false`, giao dịch revert |
-| T4 | Mint, chuyển, burn rồi hỏi số dư ở block cũ | Đúng số dư tại block đó |
-| T5 | Contract lạ gọi hàm ghi của module | Revert |
-| T6 | Mua khi chưa KYC hoặc vượt giới hạn | Revert, mUSD không đổi |
-| T7 | A bán sau block chốt | A vẫn nhận lãi theo số dư lúc chốt |
-| T8 | Nhận lãi hai lần | Lần hai revert |
-| T9 | Công bố với block tương lai hoặc không đủ tiền | Revert |
-| T10 | Nâng cấp V1 lên V2 | Kỳ lãi và trạng thái đã nhận giữ nguyên |
-| T11 | Người không phải owner nâng cấp | Revert |
+| T1 | Mint to a wallet with KYC | Succeeds |
+| T2 | Transfer to a wallet without KYC | Reverts with `Transfer not possible` |
+| T3 | Revoke a claim, then transfer to that wallet | `isVerified` is `false`, the transaction reverts |
+| T4 | Mint, transfer, burn, then query the balance at an old block | Correct balance at that block |
+| T5 | An unknown contract calls the module's write functions | Reverts |
+| T6 | Buy without KYC or above the limit | Reverts, mUSD unchanged |
+| T7 | A sells after the record block | A still receives interest on the balance at the record block |
+| T8 | Claim interest twice | The second claim reverts |
+| T9 | Declare with a future block or insufficient funds | Reverts |
+| T10 | Upgrade V1 to V2 | Coupons and claimed status are preserved |
+| T11 | Someone other than the owner upgrades | Reverts |
 
-## 7. Cài đặt và chạy
+## 7. Setup and running
 
-Cần Node từ 22.13.
+Requires Node 22.13 or later.
 
 ```bash
 npm install
 npm --prefix backend install
 ```
 
-Phiên bản thư viện được ghim trong `package.json`. Cấu hình hai compiler và `npmFilesToBuild` nằm trong `hardhat.config.js`.
+Library versions are pinned in `package.json`. The two-compiler configuration and `npmFilesToBuild` are in `hardhat.config.js`.
 
-### Kiểm tra và demo
+### Checks and demo
 
 ```bash
 npx hardhat build
 npx hardhat test
 npm --prefix backend run typecheck
 npm --prefix backend test
-npm run demo          # 8 bước ở mục 9, trên chain local dùng một lần
-npm run debug:case    # tạo lại giao dịch lỗi và file trace
+npm run demo          # the 8 steps in section 9, on a throwaway local chain
+npm run debug:case    # recreate the failed transaction and the trace file
 ```
 
-`npm run demo` tự dựng chain và backend, rồi dừng đúng những gì nó đã tạo.
+`npm run demo` starts its own chain and backend, then stops exactly what it created.
 
-GitHub Actions (`.github/workflows/ci.yml`) chạy build, typecheck và hai bộ test cho mỗi pull request và mỗi lần `main` thay đổi. CI không chạy demo.
+GitHub Actions (`.github/workflows/ci.yml`) runs the build, the typecheck and both test suites for every pull request and every change to `main`. CI does not run the demo.
 
-### Chạy backend với node local
+### Running the backend against a local node
 
 ```bash
 npx hardhat node                                                  # terminal 1
@@ -240,13 +240,13 @@ npx hardhat run scripts/deploy-bond.js --network localhost        # terminal 2
 npm --prefix backend start                                        # terminal 2
 ```
 
-API ở `http://127.0.0.1:3000`, API key mặc định `local-dev-key`. Khi khởi động lại node, xóa `backend/data/` vì database gắn với deployment cũ.
+The API is at `http://127.0.0.1:3000`, with the default API key `local-dev-key`. When you restart the node, delete `backend/data/`, because the database is tied to the old deployment.
 
-Nâng cấp `CouponDistributor`: `npx hardhat run scripts/upgrade-coupon.js --network localhost`.
+To upgrade `CouponDistributor`: `npx hardhat run scripts/upgrade-coupon.js --network localhost`.
 
-### Cấu hình backend
+### Backend configuration
 
-| Biến | Mặc định local |
+| Variable | Local default |
 |---|---|
 | `RPC_URL` | `http://127.0.0.1:8545` |
 | `DEPLOYMENT_FILE` | `../deployments/localhost.json` |
@@ -254,15 +254,15 @@ Nâng cấp `CouponDistributor`: `npx hardhat run scripts/upgrade-coupon.js --ne
 | `DATABASE_PATH` | `data/bond.sqlite` |
 | `PORT` | `3000` |
 | `API_KEY` | `local-dev-key` |
-| `OWNER_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `CLAIM_SIGNER_PRIVATE_KEY` | tài khoản thử nghiệm 0, 1, 2 của Hardhat |
-| `INDEXER_CONFIRMATIONS` | `0` (ngoài local: `5`) |
+| `OWNER_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `CLAIM_SIGNER_PRIVATE_KEY` | Hardhat test accounts 0, 1 and 2 |
+| `INDEXER_CONFIRMATIONS` | `0` (outside local: `5`) |
 | `INDEXER_BLOCK_RANGE`, `INDEXER_POLL_MS` | `500`, `500` |
 
-Ngoài chain id 31337, `API_KEY` và ba khóa riêng là bắt buộc.
+On any chain id other than 31337, `API_KEY` and the three private keys are required.
 
-### Sepolia (chưa chạy)
+### Sepolia (not run yet)
 
-Các lệnh dưới đây đã chuẩn bị nhưng **chưa từng chạy**. Đặt các biến trong [`.env.example`](.env.example) vào shell (Hardhat không tự đọc file `.env`), dùng ví riêng không chứa tiền thật.
+The commands below are prepared but **have never been run**. Set the variables from [`.env.example`](.env.example) in your shell (Hardhat does not read `.env` files itself), and use a separate wallet that holds no real money.
 
 ```bash
 npx hardhat run scripts/deploy-bond.js --network sepolia
@@ -270,70 +270,70 @@ npx hardhat run scripts/verify-bond.js --network sepolia
 npx hardhat run scripts/upgrade-coupon.js --network sepolia
 ```
 
-Tenderly cũng chưa thử: sau khi verify, mở một giao dịch lỗi bằng giao diện web của Tenderly.
+Tenderly has not been tried either: after verifying, open a failed transaction in Tenderly's web interface.
 
-### Cấu trúc thư mục
+### Directory structure
 
 ```text
-contracts/      Contract tự viết
-test/           Test Hardhat
-scripts/        Deploy, nâng cấp, verify, demo, debug; hàm dùng chung ở scripts/lib/
-deployments/    Địa chỉ contract theo mạng (localhost.json không commit)
+contracts/      Our own contracts
+test/           Hardhat tests
+scripts/        Deploy, upgrade, verify, demo, debug; shared functions in scripts/lib/
+deployments/    Contract addresses by network (localhost.json is not committed)
 backend/src/    http, application, chain, indexer, persistence
-backend/test/   Test backend
-docs/           Ghi chú debug
+backend/test/   Backend tests
+docs/           Debugging notes
 ```
 
-## 8. Điều đã kiểm chứng và rủi ro
+## 8. Verified findings and risks
 
-Ngày 27/12/2026 đã chạy một bản thử ngoài repo, trên mạng local của Hardhat 3.25.0, với đúng các phiên bản ở mục 7. Luồng deploy T-REX, KYC, mint, chặn chuyển, chốt số dư, trả lãi, nâng cấp UUPS và thu hồi KYC **chạy được**. `BondSale`, `reassignClaim` và backend được viết sau đó và đã qua test trên mạng local. Chưa thử: Sepolia và Tenderly.
+On 27 December 2026 a trial was run outside the repo, on the local network of Hardhat 3.25.0, with exactly the versions in section 7. The flow of deploying T-REX, KYC, minting, blocking transfers, recording balances, paying interest, the UUPS upgrade and revoking KYC **works**. `BondSale`, `reassignClaim` and the backend were written afterwards and have passed their tests on the local network. Not tried yet: Sepolia and Tenderly.
 
-Lưu ý rút ra:
+Lessons learned:
 
-- **Lỗi `HHE1000: Artifact not found`:** Hardhat 3 không tạo artifact cho contract trong npm nếu chỉ `import`. Phải khai báo `npmFilesToBuild`.
-- **Hai contract cùng tên `ImplementationAuthority`** có thể xuất hiện; dùng tên đầy đủ `@onchain-id/solidity/contracts/proxy/ImplementationAuthority.sol:ImplementationAuthority`.
-- **Lỗi `Missing initializer` khi nâng cấp V2:** plugin OpenZeppelin bắt V2 có initializer. Nếu V2 không cần khởi tạo gì, thêm chú thích `/// @custom:oz-upgrades-unsafe-allow missing-initializer`.
-- **Kích thước `TREXFactory` là 23.495 byte**, sát giới hạn 24.576. Giữ optimizer bật.
-- **Gas:** deploy `TREXFactory` khoảng 5,2 triệu, `deployTREXSuite` khoảng 3,8 triệu. Chuẩn bị đủ Sepolia ETH từ faucet.
-- **Token mới tạo ở trạng thái pause.** Agent phải gọi `unpause()` thì mới chuyển được.
-- **Thu hồi claim không đủ để chặn một ví.** `ClaimIssuer` khóa theo bytes của chữ ký và chấp nhận nhiều cách viết của cùng một chữ ký, nên phải xóa cả ví khỏi `IdentityRegistry`.
-- **KYC chỉ kiểm tra bên nhận.** Ví bị thu hồi KYC vẫn gửi đi được; muốn chặn cả chiều gửi thì dùng `setAddressFrozen`.
+- **Error `HHE1000: Artifact not found`:** Hardhat 3 does not create artifacts for contracts in npm packages that are only `import`ed. They must be listed in `npmFilesToBuild`.
+- **Two contracts named `ImplementationAuthority`** can appear; use the fully qualified name `@onchain-id/solidity/contracts/proxy/ImplementationAuthority.sol:ImplementationAuthority`.
+- **Error `Missing initializer` when upgrading to V2:** the OpenZeppelin plugin requires V2 to have an initializer. If V2 has nothing to initialize, add the annotation `/// @custom:oz-upgrades-unsafe-allow missing-initializer`.
+- **`TREXFactory` is 23,495 bytes**, close to the 24,576 limit. Keep the optimizer on.
+- **Gas:** deploying `TREXFactory` takes about 5.2 million, `deployTREXSuite` about 3.8 million. Get enough Sepolia ETH from a faucet.
+- **A newly created token is paused.** The agent must call `unpause()` before transfers work.
+- **Revoking a claim is not enough to block a wallet.** `ClaimIssuer` blocks by signature bytes and accepts several encodings of the same signature, so the wallet must also be removed from `IdentityRegistry`.
+- **KYC is checked only for the recipient.** A wallet whose KYC was revoked can still send; to block sending as well, use `setAddressFrozen`.
 
-Rủi ro còn lại:
+Remaining risks:
 
-- **Sepolia có thể bị thay thế.** Các nguồn nói khác nhau về ngày ngừng hỗ trợ. Kiểm tra trang networks của ethereum.org trước Ngày 5; đổi mạng chỉ là đổi cấu hình.
-- **Tenderly với Hardhat 3:** chưa kiểm tra plugin. Kế hoạch dùng giao diện web Tenderly với contract đã verify, không phụ thuộc plugin.
-- **Giấy phép:** T-REX dùng GPL-3.0. Contract kế thừa từ nó nên dùng GPL-3.0; hỏi công ty trước khi đưa vào sản phẩm đóng.
-- **Pháp lý:** đây là bài học kỹ thuật, không phải hướng dẫn phát hành chứng khoán thật.
+- **Sepolia may be replaced.** Sources disagree on its end-of-support date. Check the networks page on ethereum.org before Day 5; switching networks is only a configuration change.
+- **Tenderly with Hardhat 3:** the plugin has not been checked. The plan is to use Tenderly's web interface with verified contracts, which does not depend on the plugin.
+- **License:** T-REX uses GPL-3.0. Contracts that inherit from it should use GPL-3.0; ask the company before putting this into a closed-source product.
+- **Legal:** this is a technical exercise, not guidance on issuing real securities.
 
-## 9. Kịch bản demo
+## 9. Demo scenario
 
-Giá một trái phiếu 100 mUSD, lãi 5 mUSD mỗi trái phiếu mỗi kỳ.
+Each bond costs 100 mUSD and pays 5 mUSD of interest per coupon.
 
-1. A chưa KYC, mua bị từ chối. Duyệt KYC cho A, A mua 100 trái phiếu.
-2. A chuyển 40 cho B chưa KYC, bị từ chối. Mở giao dịch lỗi trên Tenderly.
-3. Duyệt KYC cho B, chuyển lại thành công: A có 60, B có 40.
-4. Chốt số dư, sau đó A chuyển nốt 60 cho B.
-5. Công bố lãi 500 mUSD. A vẫn nhận 300, B nhận 200.
-6. Nâng cấp `CouponDistributor` lên V2, dữ liệu kỳ lãi giữ nguyên.
-7. Tắt indexer, tạo giao dịch, bật lại: danh sách trái chủ vẫn đúng.
-8. Thu hồi KYC của B, chuyển đến B bị từ chối.
+1. A has no KYC, so A's purchase is rejected. Approve KYC for A; A buys 100 bonds.
+2. A transfers 40 to B, who has no KYC, and is rejected. Open the failed transaction on Tenderly.
+3. Approve KYC for B; the repeated transfer succeeds: A has 60, B has 40.
+4. Record the balances, then A transfers the remaining 60 to B.
+5. Declare 500 mUSD of interest. A still receives 300, B receives 200.
+6. Upgrade `CouponDistributor` to V2; the coupon data is preserved.
+7. Stop the indexer, make transactions, start it again: the list of bondholders is still correct.
+8. Revoke B's KYC; a transfer to B is rejected.
 
-Ở bước 2, cần đặt `gasLimit` thủ công để gửi giao dịch lỗi lên chain. Nếu không, EtherJs báo lỗi ngay khi ước tính gas và Tenderly không có gì để xem.
+In step 2, `gasLimit` must be set manually to get the failing transaction onto the chain. Otherwise EtherJs reports the error while estimating gas, and Tenderly has nothing to show.
 
-## 10. Tiêu chí hoàn thành
+## 10. Completion criteria
 
-- [x] 11 test ở mục 6 đều qua
-- [ ] Contract đã verify trên testnet, có ít nhất một lần nâng cấp
-- [x] Indexer bật lại không mất và không trùng event
-- [x] Có ghi chú phân tích một giao dịch lỗi
-- [x] Script demo chạy hết 8 bước
-- [x] Không có khóa riêng hay dữ liệu cá nhân trong repo và trên chain
+- [x] All 11 tests in section 6 pass
+- [ ] Contracts are verified on a testnet, with at least one upgrade
+- [x] After a restart, the indexer neither loses nor duplicates events
+- [x] There are notes analyzing a failed transaction
+- [x] The demo script runs all 8 steps
+- [x] No private keys or personal data in the repo or on-chain
 
-## 11. Tài liệu
+## 11. References
 
 - [Roadmap Blockchain](https://roadmap.sh/blockchain)
-- [ERC-20](https://eips.ethereum.org/EIPS/eip-20) và [ERC-3643](https://eips.ethereum.org/EIPS/eip-3643)
+- [ERC-20](https://eips.ethereum.org/EIPS/eip-20) and [ERC-3643](https://eips.ethereum.org/EIPS/eip-3643)
 - [Hardhat](https://hardhat.org/docs), [ethers v6](https://docs.ethers.org/v6/), [OpenZeppelin 4.x](https://docs.openzeppelin.com/contracts/4.x/)
 - [OpenZeppelin Upgrades](https://docs.openzeppelin.com/upgrades-plugins/)
 - [Tenderly](https://docs.tenderly.co/)
